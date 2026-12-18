@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build outputs. build/ is NOT ignored: it holds the icons and installer script.
+out/
+dist/
+*.exe
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+*.zip
+
+# Local settings and secrets (settings.json can contain AI API keys)
+settings.json
+settings.json.*
+.env
+.env.*
+
+# Logs and caches
+*.log
+*.tsbuildinfo
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
