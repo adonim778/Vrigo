@@ -1,8 +1,8 @@
 # Vrigo
 
-Romancılar ve hikâye anlatıcıları için masaüstü yazı stüdyosu. Müsvedde, kurgu planı, karakterler ve dışa aktarma tek uygulamada.
+Romancılar ve hikâye anlatıcıları için masaüstü yazı stüdyosu. Müsvedde, kurgu planı, karakterler ve dışa aktarma tek uygulamada. Rust (Tauri) motoru, React arayüzü.
 
-*A desktop writing studio for novelists and storytellers: manuscript, story planning, characters and export in one place.*
+*A desktop writing studio for novelists and storytellers: manuscript, story planning, characters and export in one place. Rust (Tauri) core, React interface.*
 
 ## Özellikler
 
@@ -10,9 +10,9 @@ Romancılar ve hikâye anlatıcıları için masaüstü yazı stüdyosu. Müsved
 - Hikâye panosu, zaman çizelgesi, karakter ve evren notları, ilişki ağı
 - İsim üreteci ve hikâye zarları
 - Sürüm geçmişi ve ZIP yedekleme
-- EPUB, DOCX ve PDF dışa aktarma
+- EPUB, DOCX, PDF ve Fountain dışa aktarma
 - Temalar ve taşınabilir panel düzeni
-- İsteğe bağlı yapay zekâ
+- İsteğe bağlı yapay zekâ; Claude, Codex ve Cursor için yerel MCP bağlantısı
 
 ## Verileriniz
 
@@ -22,7 +22,7 @@ Yapay zekâ kapalıyken metniniz hiçbir yere gönderilmez. Açarsanız, metnin 
 
 ## Geliştirme
 
-Node.js 20 veya üzeri gerekir.
+Gerekenler: Node.js 20+, [Rust](https://rustup.rs) ve Windows'ta WebView2 (Windows 11'de hazır gelir).
 
 ```sh
 npm ci
@@ -32,22 +32,18 @@ npm run dev
 | Komut | Ne yapar |
 | --- | --- |
 | `npm run typecheck` | TypeScript denetimi |
-| `npm test` | Testler |
-| `npm run test:live` | Yerel Ollama modelleri isteyen testler (`qwen3.5:9b`, `gemma4:12b`) |
-| `npm run build:win` | Windows kurulum dosyası (`dist/`) |
+| `npm test` | Arayüz testleri ve Rust testleri |
+| `npm run build` | Windows kurulum dosyası (`src-tauri/target/release/bundle/`) |
 
-Linux ve macOS için `build:linux` ve `build:mac` komutları da tanımlıdır, ancak henüz denenmedi.
+Uygulama şu an yalnızca Windows'ta denendi. PDF dışa aktarma yalnızca Windows'ta çalışır.
 
 ## Klasör yapısı
 
 ```text
-src/main       Electron ana süreci: dosyalar, dışa aktarma, yapay zekâ, MCP
-src/preload    Arayüz ile ana süreç arasındaki köprü
-src/renderer   React arayüzü
-src/shared     Ortak kod
-tests          Testler
-build          Simge ve Windows kurulum betiği
-resources      Uygulama simgeleri
+src-tauri/src   Rust: dosyalar, ayarlar, yedek, dışa/içe aktarma, ağ, MCP
+src/renderer    React arayüzü (yapay zekâ istemleri ve cevap ayrıştırma dahil)
+src/shared      Arayüzün ortak mantığı
+tests           Arayüz testleri
 ```
 
 ## Lisans

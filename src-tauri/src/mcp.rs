@@ -308,7 +308,8 @@ fn refusal(host: &str, origin: &str, path: &str, authorization: &str, token: &st
 
 fn respond(request: tiny_http::Request, status: u16, body: Option<Value>) {
     let text = body.map(|b| b.to_string()).unwrap_or_default();
-    let mut response = tiny_http::Response::from_string(text).with_status_code(status);
+    // Always a plain Content-Length body: large replies would otherwise be chunked, which the bridge does not read.
+    let mut response = tiny_http::Response::from_string(text).with_status_code(status).with_chunked_threshold(usize::MAX);
     if let Ok(json_type) = tiny_http::Header::from_bytes("content-type", "application/json") {
         response.add_header(json_type);
     }

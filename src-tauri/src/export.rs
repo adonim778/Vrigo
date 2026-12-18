@@ -302,7 +302,7 @@ fn print_html(book: &Book, chapters: &Chapters, options: &Value) -> String {
         "<!DOCTYPE html>\n<html lang=\"tr\">\n<head>\n<meta charset=\"UTF-8\">\n<title>{title}</title>\n<style>\n\
          @page {{ size: A4; margin: 25mm 20mm; @bottom-center {{ content: counter(page); font-family: Georgia, serif; font-size: 10pt; }} }}\n\
          body {{ font-family: {font}; font-size: {size}pt; line-height: {spacing}; color: #111; margin: 0; padding: 0; }}\n\
-         .title-page {{ page-break-after: always; text-align: center; padding-top: 35%; min-height: 80vh; }}\n\
+         .title-page {{ page-break-after: always; text-align: center; padding-top: 35%; }}\n\
          .title-page h1 {{ font-size: 28pt; margin-bottom: 12pt; font-weight: 700; letter-spacing: -0.02em; }}\n\
          .title-page h2 {{ font-size: 14pt; font-weight: 400; color: #555; }}\n\
          .chapter {{ page-break-before: always; }}\n\

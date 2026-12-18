@@ -1,15 +1,10 @@
 # Dependencies
 node_modules/
 
-# Build outputs. build/ is NOT ignored: it holds the icons and installer script.
-out/
-dist/
-*.exe
-*.dmg
-*.AppImage
-*.deb
-*.rpm
-*.zip
+# Build outputs
+dist-web/
+src-tauri/target/
+src-tauri/gen/
 
 # Local settings and secrets (settings.json can contain AI API keys)
 settings.json
@@ -26,8 +21,3 @@ settings.json.*
 Thumbs.db
 .idea/
 .vscode/
-
-# Rust / Tauri
-src-tauri/target/
-src-tauri/gen/
-dist-web/

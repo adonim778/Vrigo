@@ -24,7 +24,7 @@
     "category": "Productivity",
     "shortDescription": "Vrigo",
     "windows": {
-      "nsis": { "installMode": "both", "languages": ["Turkish", "English"], "displayLanguageSelector": false }
+      "nsis": { "installMode": "currentUser", "languages": ["Turkish", "English"], "displayLanguageSelector": false }
     }
   }
 }
