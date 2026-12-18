@@ -62,7 +62,6 @@ export const en = {
     export: 'Export Manuscript',
     aiAssistant: 'AI Writing Assistant',
     bottomTools: 'Bottom Tools',
-    bottomToolsTooltip: 'AI Assistant, continuity check, and import tools',
     settings: 'Settings',
     tutorial: 'Help & Guide'
   },

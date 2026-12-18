@@ -366,7 +366,6 @@ const AI_RULES: Record<string, FieldRule> = {
   characterHighlight: 'boolean',
   aiWarningsEnabled: 'boolean',
   warningSound: 'boolean',
-  consistencyWarnings: 'boolean',
   writingMode: ['standard', 'adult_fiction', 'custom_local'],
   maxContextTokens: [512, 2_000_000]
 }

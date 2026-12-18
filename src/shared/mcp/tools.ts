@@ -283,7 +283,6 @@ export const MCP_TOOLS: McpToolDef[] = [
         characterHighlight: { type: 'boolean' },
         aiWarningsEnabled: { type: 'boolean' },
         warningSound: { type: 'boolean' },
-        consistencyWarnings: { type: 'boolean' },
         writingMode: { type: 'string', enum: ['standard', 'adult_fiction', 'custom_local'] },
         maxContextTokens: { type: 'number' },
         permissions: {

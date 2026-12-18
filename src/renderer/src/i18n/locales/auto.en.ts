@@ -752,7 +752,6 @@ export const autoEn: Record<string, string> = {
   "auto.54e2751e": "Map relationships",
   "auto.70e8244b": "Review structure",
   "auto.f662dcb5": "Scene synopses",
-  "auto.484c846d": "Continuity check",
   "auto.bdbb780e": "Build timeline",
   "auto.b7401af7": "Proofread",
   "auto.2d6d2b1a": "Add a note",

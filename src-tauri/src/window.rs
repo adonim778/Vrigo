@@ -42,6 +42,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let channel_of = |i: usize| u8::from_str_radix(&background[i..i + 2], 16).unwrap_or(18);
 
     let links = app.clone();
+    let new_windows = app.clone();
     let mut builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::default())
         .title("Vrigo")
         .inner_size(width, height)
@@ -50,6 +51,12 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         .data_directory(env::get().user_data.join("WebView2"))
         .zoom_hotkeys_enabled(true)
         .disable_drag_drop_handler() // the library and manuscript use the page's own drag and drop
+        .on_new_window(move |url, _| {
+            if matches!(url.scheme(), "http" | "https" | "mailto") {
+                let _ = new_windows.opener().open_url(url.as_str(), None::<&str>);
+            }
+            tauri::webview::NewWindowResponse::Deny
+        })
         .on_navigation(move |url| {
             if internal(url) {
                 return true;

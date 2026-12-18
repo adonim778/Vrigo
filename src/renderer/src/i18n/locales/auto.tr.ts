@@ -752,7 +752,6 @@ export const autoTr: Record<string, string> = {
   "auto.54e2751e": "İlişkileri çıkar",
   "auto.70e8244b": "Yapıyı incele",
   "auto.f662dcb5": "Sahne özetleri",
-  "auto.484c846d": "Tutarlılık taraması",
   "auto.bdbb780e": "Zaman çizelgesi",
   "auto.b7401af7": "Yazım denetimi",
   "auto.2d6d2b1a": "Nota ekle",

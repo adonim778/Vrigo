@@ -62,7 +62,6 @@ export const tr = {
     export: 'Kitabı Dışa Aktar',
     aiAssistant: 'Yapay Zeka Yazı Asistanı',
     bottomTools: 'Alt Araçlar',
-    bottomToolsTooltip: 'Yapay zeka, tutarlılık ve içe aktarma araçları',
     settings: 'Ayarlar',
     tutorial: 'Rehber & Yardım'
   },
