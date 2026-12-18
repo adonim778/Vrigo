@@ -17,7 +17,6 @@ import { migratePlainTextToDoc } from '../../types'
 // Opened on demand, so they stay out of the start-up bundle.
 const SearchModal = React.lazy(() => import('../search/SearchModal').then((m) => ({ default: m.SearchModal })))
 const AiChatPanel = React.lazy(() => import('../ai/AiChatPanel').then((m) => ({ default: m.AiChatPanel })))
-const ContinuityModal = React.lazy(() => import('../ai/ContinuityModal').then((m) => ({ default: m.ContinuityModal })))
 const ImportModal = React.lazy(() => import('../dialogs/ImportModal').then((m) => ({ default: m.ImportModal })))
 
 const CHROME_MS = 520
@@ -49,8 +48,6 @@ export const AppShell: React.FC = () => {
     isAiPanelWide,
     setAiPanelOpen,
     toggleAiPanel,
-    isContinuityModalOpen,
-    closeContinuityModal,
     isImportModalOpen,
     closeImportModal
   } = useUiStore()
@@ -266,12 +263,6 @@ export const AppShell: React.FC = () => {
         />
       )}
 
-      {/* Narrative Continuity Check Modal */}
-      {isContinuityModalOpen && (
-        <Suspense fallback={null}>
-          <ContinuityModal isOpen={isContinuityModalOpen} onClose={closeContinuityModal} />
-        </Suspense>
-      )}
 
       {/* Manuscript Import Modal */}
       {isImportModalOpen && (

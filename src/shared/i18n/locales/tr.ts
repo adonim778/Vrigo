@@ -53,7 +53,6 @@ export const tr = {
     history: 'Sürüm Geçmişi & Yedek',
     export: 'Kitabı Dışa Aktar',
     aiAssistant: 'Yapay Zeka Yazı Asistanı',
-    continuity: 'Kurgusal Tutarlılık',
     settings: 'Ayarlar',
     tutorial: 'Rehber & Yardım'
   },
@@ -159,7 +158,6 @@ export const tr = {
   },
   ai: {
     assistantTitle: 'Yapay Zeka Yazı Asistanı',
-    continuityTitle: 'Kurgusal Tutarlılık Denetimi',
     scope: 'Çalışma Kapsamı',
     scopeSelection: 'Seçili Metin',
     scopeScene: 'Geçerli Sahne',

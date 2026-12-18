@@ -61,7 +61,6 @@ export const en = {
     history: 'History & Backup',
     export: 'Export Manuscript',
     aiAssistant: 'AI Writing Assistant',
-    continuity: 'Story Continuity',
     bottomTools: 'Bottom Tools',
     bottomToolsTooltip: 'AI Assistant, continuity check, and import tools',
     settings: 'Settings',
@@ -360,7 +359,6 @@ export const en = {
   ai: {
     panelTitle: 'Vrigo AI Assistant',
     assistantTitle: 'AI Writing Assistant',
-    continuityTitle: 'Narrative Continuity Check',
     connected: 'Connected',
     notConnected: 'Disconnected',
     retry: 'Retry',
@@ -413,14 +411,6 @@ export const en = {
     characterDescription: 'Description / Notes',
     characterSaved: 'Character successfully registered into Story Bible.',
     characterSaveFailed: 'Failed to save character.',
-    continuityScanBtn: 'Run Narrative Continuity Scan',
-    continuityDescription: 'Examines relationships between your Manuscript, Story Bible, and Timeline to detect potential contradictions, timeline order conflicts, or deceased character inconsistencies.',
-    continuityEmptyPrompt: 'Click "Run Narrative Continuity Scan" below to cross-reference your book world.',
-    continuitySuccess: 'All checks passed: No continuity conflicts detected.',
-    continuityHarmonized: 'Manuscript, Timeline, and Story Bible relationships are harmonized.',
-    continuityIssuesFound: 'Discovered {count} potential observation(s):',
-    continuityEvidence: 'Evidence:',
-    continuitySuggestion: 'Suggestion:'
   },
   import: {
     title: 'Import Manuscript File',

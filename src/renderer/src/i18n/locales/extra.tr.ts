@@ -45,7 +45,6 @@ export const extraTr: Record<string, string> = {
   "settings.macroTemplate": "Şablon (| = imleç)",
   "header.backToLibrary": "Kitaplığa Dön",
   "nav.aiAssistantTooltip": "Yapay Zeka Yazı Asistanı (Ctrl+J)",
-  "nav.continuityTooltip": "Kurgusal Tutarlılık Taraması",
   "import.titleTooltip": "Dışarıdan Metin / Dosya İçe Aktar",
   "snapshotsView.saveSnapshot": "Anlık Görüntüyü Kaydet",
   "character.tags": "Etiketler",

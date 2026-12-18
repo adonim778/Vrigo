@@ -18,7 +18,6 @@ import {
   AIStreamChunk,
   AIActionProposal,
   AIEntityProposal,
-  ContinuityReport,
   ImportOptions,
   ImportResult,
   ProjectMetadata,
@@ -401,9 +400,6 @@ export const api = {
     characterName: string
   ): Promise<IpcResult<Partial<Character>>> =>
     local(() => AIService.extractCharacterEvidence(sceneText, characterName)),
-
-  checkContinuity: (projectPath: string): Promise<IpcResult<ContinuityReport>> =>
-    local(() => AIService.checkContinuity(projectPath)),
 
   // ==================== WARNINGS API ====================
   getWarnings: (projectPath: string): Promise<IpcResult<AIWarning[]>> =>

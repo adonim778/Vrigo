@@ -458,7 +458,7 @@ export interface WritingMacro {
 
 export interface AIWarning {
   id: string
-  type: 'unregistered_character' | 'continuity'
+  type: 'unregistered_character'
   title: string
   message: string
   sceneId: string
@@ -611,23 +611,6 @@ export interface AIResponse {
   modelUsed: string
   thinking?: string
   error?: string
-}
-
-export interface ContinuityIssue {
-  id: string
-  category: 'character' | 'timeline' | 'location' | 'world' | 'plot' | 'knowledge'
-  title: string
-  description: string
-  evidence: string
-  referenceEvidence?: string
-  confidence?: 'high' | 'medium' | 'low'
-  suggestedFix?: string
-}
-
-export interface ContinuityReport {
-  timestamp: string
-  totalIssues: number
-  issues: ContinuityIssue[]
 }
 
 export interface ImportOptions {

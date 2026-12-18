@@ -34,7 +34,6 @@ interface UiState {
   isAiModalOpen: boolean
   isAiPanelOpen: boolean
   isAiPanelWide: boolean
-  isContinuityModalOpen: boolean
   isImportModalOpen: boolean
 
   // Typewriter & Paper Texture & Book Spread Preview & Focus Modes
@@ -95,8 +94,6 @@ interface UiState {
   setAiPanelOpen: (value: boolean) => void
   toggleAiPanelWide: () => void
   setAiPanelWide: (value: boolean) => void
-  openContinuityModal: () => void
-  closeContinuityModal: () => void
   openImportModal: () => void
   closeImportModal: () => void
   saveCursorPosition: (sceneId: string, pos: number) => void
@@ -165,7 +162,6 @@ export const useUiStore = create<UiState>((set, get) => ({
   isAiModalOpen: false,
   isAiPanelOpen: false,
   isAiPanelWide: getInitialAiPanelWide(),
-  isContinuityModalOpen: false,
   isImportModalOpen: false,
 
   isParagraphFocusMode: (typeof window !== 'undefined' && typeof (window as any).__VRIGO_INITIAL_PARAGRAPH_FOCUS__ === 'boolean') ? (window as any).__VRIGO_INITIAL_PARAGRAPH_FOCUS__ : getInitialParagraphFocusMode(),
@@ -364,8 +360,6 @@ export const useUiStore = create<UiState>((set, get) => ({
     } catch {}
     set({ isAiPanelWide: value })
   },
-  openContinuityModal: () => set({ isContinuityModalOpen: true }),
-  closeContinuityModal: () => set({ isContinuityModalOpen: false }),
   openImportModal: () => set({ isImportModalOpen: true }),
   closeImportModal: () => set({ isImportModalOpen: false }),
 

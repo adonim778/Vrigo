@@ -28,7 +28,7 @@ interface AiWarningsPopoverProps {
   currentSceneText: string
 }
 
-type TabType = 'all' | 'characters' | 'continuity'
+type TabType = 'all' | 'characters'
 
 export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
   warnings,
@@ -53,16 +53,11 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
     [activeWarnings]
   )
 
-  const continuityWarnings = useMemo(
-    () => activeWarnings.filter((w) => w.type !== 'unregistered_character'),
-    [activeWarnings]
-  )
 
   const displayedWarnings = useMemo(() => {
     if (activeTab === 'characters') return characterWarnings
-    if (activeTab === 'continuity') return continuityWarnings
     return activeWarnings
-  }, [activeTab, activeWarnings, characterWarnings, continuityWarnings])
+  }, [activeTab, activeWarnings, characterWarnings])
 
   const unregisteredNames = useMemo(
     () =>
@@ -92,20 +87,6 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
     })
   }
 
-  const handleInspectContinuity = (w: AIWarning) => {
-    const promptText = `Kurgusal tutarlılık uyarısı incelensin:\n\nUyarı: ${w.title}\nDetay: ${w.message}${
-      w.evidence ? `\nMetin Kanıtı: "${w.evidence}"` : ''
-    }\n\nLütfen bu sahnedeki tutarlılığı gözden geçir ve çözüm veya düzeltme önerisi sun.`
-
-    useAiChatStore.getState().setPendingPrompt(promptText)
-    useUiStore.getState().setAiPanelOpen(true)
-    setIsOpen(false)
-    showToast({
-      type: 'info',
-      title: 'Kurgusal Analiz',
-      message: 'Tutarlılık analizi AI paneline aktarıldı.'
-    })
-  }
 
   const handleDismissOne = (id: string, title?: string) => {
     onDismissWarning(id)
@@ -367,8 +348,7 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
               >
                 {[
                   { id: 'all', label: 'Tümü', badge: count },
-                  { id: 'characters', label: 'Karakterler', badge: characterWarnings.length },
-                  { id: 'continuity', label: 'Kurgusal Tutarlılık', badge: continuityWarnings.length }
+                  { id: 'characters', label: 'Karakterler', badge: characterWarnings.length }
                 ].map((tab) => {
                   const isActive = activeTab === tab.id
                   return (
@@ -414,7 +394,7 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
             </div>
 
             {/* Smart Batch Fill Banner (When candidate characters detected) */}
-            {unregisteredNames.length > 0 && activeTab !== 'continuity' && (
+            {unregisteredNames.length > 0 && (
               <div
                 style={{
                   margin: '12px 14px 4px 14px',
@@ -519,8 +499,6 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
                     <div style={{ fontSize: '11.5px', lineHeight: 1.5, maxWidth: '280px', margin: '0 auto' }}>
                       {activeTab === 'characters'
                         ? 'Tüm karakterler kayıtlı; yeni tespit edilen aday bulunmuyor.'
-                        : activeTab === 'continuity'
-                        ? 'Sahnede kurgusal tutarsızlık veya çelişki tespit edilmedi.'
                         : 'Metninizde çözülmemiş uyarı veya kayıtsız karakter bulunmuyor.'}
                     </div>
                   </div>
@@ -667,30 +645,7 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
                             <UserPlus size={13} />
                             <span>Karakter Kartı Oluştur</span>
                           </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleInspectContinuity(w)}
-                            style={{
-                              flex: 1,
-                              padding: '5px 10px',
-                              borderRadius: '5px',
-                              backgroundColor: 'var(--accent)',
-                              color: 'var(--accent-contrast)',
-                              border: 'none',
-                              fontSize: '11.5px',
-                              fontWeight: 600,
-                              cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              gap: '5px'
-                            }}
-                          >
-                            <Sparkles size={13} />
-                            <span>AI ile İncele & Çöz</span>
-                          </button>
-                        )}
+                        ) : null}
 
                         <button
                           type="button"

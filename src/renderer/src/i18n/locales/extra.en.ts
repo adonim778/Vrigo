@@ -48,7 +48,6 @@ export const extraEn: Record<string, string> = {
   'settings.macroTemplate': 'Template (| = caret)',
   'header.backToLibrary': 'Back to library',
   'nav.aiAssistantTooltip': 'AI writing assistant (Ctrl+J)',
-  'nav.continuityTooltip': 'Story continuity scan',
   'import.titleTooltip': 'Import external text / file',
   'snapshotsView.saveSnapshot': 'Save snapshot',
   'character.tags': 'Tags',

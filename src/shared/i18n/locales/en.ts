@@ -53,7 +53,6 @@ export const en = {
     history: 'History & Backup',
     export: 'Export Manuscript',
     aiAssistant: 'AI Writing Assistant',
-    continuity: 'Story Continuity',
     settings: 'Settings',
     tutorial: 'Help & Guide'
   },
@@ -159,7 +158,6 @@ export const en = {
   },
   ai: {
     assistantTitle: 'AI Writing Assistant',
-    continuityTitle: 'Narrative Continuity Check',
     scope: 'Working Scope',
     scopeSelection: 'Selected Text',
     scopeScene: 'Current Scene',

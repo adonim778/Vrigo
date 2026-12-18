@@ -9,7 +9,7 @@ import { useTranslation } from '../../i18n/i18nStore'
 import { groupForSection } from './navGroups'
 import {
   Sparkles, Settings as SettingsIcon, Search, ChevronLeft, ChevronRight,
-  PenLine, LayoutGrid, Users, StickyNote, Clock, Activity, History, Download, FileUp, ShieldAlert, MoreHorizontal
+  PenLine, LayoutGrid, Users, StickyNote, Clock, Activity, History, Download, FileUp, MoreHorizontal
 } from 'lucide-react'
 
 const CSS = `
@@ -75,7 +75,7 @@ export const Sidebar: React.FC = () => {
   const closeProject = useProjectStore((s) => s.closeProject)
   const activeSection = useProjectStore((s) => s.activeSection)
   const setActiveSection = useProjectStore((s) => s.setActiveSection)
-  const { isSidebarCollapsed, toggleSidebar, isAiPanelOpen, toggleAiPanel, openSearch, openContinuityModal, openImportModal } = useUiStore()
+  const { isSidebarCollapsed, toggleSidebar, isAiPanelOpen, toggleAiPanel, openSearch, openImportModal } = useUiStore()
   const { openSettings } = useSettingsStore()
   const animationsEnabled = useSettingsStore((s) => s.settings?.animationsEnabled)
   const { t } = useTranslation()
@@ -137,10 +137,7 @@ export const Sidebar: React.FC = () => {
     { id: 'insights', icon: <Activity size={17} />, label: t('nav.groupInsights', 'Yazı merkezi'), current: group === 'insights', onClick: to('insights') },
     { id: 'history', icon: <History size={17} />, label: t('nav.history', 'Geçmiş'), current: group === 'history', onClick: to('snapshots') },
     { id: 'export', icon: <Download size={17} />, label: t('header.export', 'Dışa Aktar'), current: activeSection === 'export', onClick: to('export') },
-    { id: 'import', icon: <FileUp size={17} />, label: t('import.title', 'İçe Aktar'), current: false, onClick: () => { setMenuAt(null); openImportModal() } },
-    ...(aiOn
-      ? [{ id: 'continuity', icon: <ShieldAlert size={17} />, label: t('nav.continuity', 'Tutarlılık Taraması'), current: false, onClick: () => { setMenuAt(null); openContinuityModal() } }]
-      : [])
+    { id: 'import', icon: <FileUp size={17} />, label: t('import.title', 'İçe Aktar'), current: false, onClick: () => { setMenuAt(null); openImportModal() } }
   ]
   const moreCurrent = more.find((m) => m.current)
 

@@ -61,7 +61,6 @@ export const tr = {
     history: 'Sürüm Geçmişi & Yedek',
     export: 'Kitabı Dışa Aktar',
     aiAssistant: 'Yapay Zeka Yazı Asistanı',
-    continuity: 'Kurgusal Tutarlılık',
     bottomTools: 'Alt Araçlar',
     bottomToolsTooltip: 'Yapay zeka, tutarlılık ve içe aktarma araçları',
     settings: 'Ayarlar',
@@ -360,7 +359,6 @@ export const tr = {
   ai: {
     panelTitle: 'Vrigo AI Asistanı',
     assistantTitle: 'Yapay Zeka Yazı Asistanı',
-    continuityTitle: 'Kurgusal Tutarlılık Denetimi',
     connected: 'Bağlı',
     notConnected: 'Bağlantı Yok',
     retry: 'Tekrar Dene',
@@ -413,14 +411,6 @@ export const tr = {
     characterDescription: 'Açıklama / Notlar',
     characterSaved: 'Karakter başarıyla Hikâye Ansiklopedisine eklendi.',
     characterSaveFailed: 'Karakter kaydedilemedi.',
-    continuityScanBtn: 'Kurgusal Tutarlılık Taramasını Başlat',
-    continuityDescription: 'El Yazması, Hikâye Ansiklopedisi ve Zaman Çizelgesi arasındaki mantıksal çelişkileri, zaman sırası uyumsuzluklarını ve vefat etmiş karakter tutarsızlıklarını denetler.',
-    continuityEmptyPrompt: 'Kitap evreninizdeki tutarlılığı denetlemek için aşağıdaki taramayı başlatın.',
-    continuitySuccess: 'Tüm denetimler başarıyla geçti: Herhangi bir kurgusal çelişki tespit edilmedi.',
-    continuityHarmonized: 'El Yazması, Zaman Çizelgesi ve Hikâye Ansiklopedisi birbiriyle uyumlu.',
-    continuityIssuesFound: '{count} olası kurgusal tutarsızlık tespit edildi:',
-    continuityEvidence: 'Kanıt:',
-    continuitySuggestion: 'Öneri:'
   },
   import: {
     title: 'Taslak Dosyası İçe Aktar',
