@@ -1,9 +1,10 @@
 import { describe, it, expect, vi } from 'vitest'
-import { AIService } from '../src/main/services/ai/AIService'
-import { SettingsService } from '../src/main/services/SettingsService'
-import { AIFactory } from '../src/main/services/ai/AIFactory'
-import { api } from '../src/preload/index'
-import { BookCover } from '../src/main/types'
+import fs from 'fs'
+import path from 'path'
+import { AIService } from '../src/renderer/src/ai/AIService'
+import { SettingsService, resetSettings } from './helpers/aiHost'
+import { AIFactory } from '../src/renderer/src/ai/AIFactory'
+import { BookCover } from '../src/shared/types'
 
 describe('Agent 2 - Book Cover Journal Style, Symbols & AI Generation Tests', () => {
   it('1. BookCover type supports journal style, symbolColor, and customSvgSymbol', () => {
@@ -64,6 +65,7 @@ describe('Agent 2 - Book Cover Journal Style, Symbols & AI Generation Tests', ()
   })
 
   it('4. window.vrigoApi (api) defines generateCoverSymbol', () => {
-    expect(typeof api.generateCoverSymbol).toBe('function')
+    const bridge = fs.readFileSync(path.join(process.cwd(), 'src/renderer/src/bridge/vrigoApi.ts'), 'utf-8')
+    expect(bridge).toContain('generateCoverSymbol:')
   })
 })

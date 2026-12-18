@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { BookContextService } from '../src/main/services/ai/BookContextService'
-import { AIService } from '../src/main/services/ai/AIService'
-import { SettingsService } from '../src/main/services/SettingsService'
-import { OllamaProvider } from '../src/main/services/ai/OllamaProvider'
-import { ProjectData } from '../src/main/types'
+import { BookContextService } from '../src/renderer/src/ai/BookContextService'
+import { AIService } from '../src/renderer/src/ai/AIService'
+import { SettingsService, resetSettings } from './helpers/aiHost'
+import { OllamaProvider } from '../src/renderer/src/ai/OllamaProvider'
+import { ProjectData } from '../src/shared/types'
 
 describe('Vrigo AI Architecture: Book Context, Streaming & Writing Mode', () => {
   const mockProject: ProjectData = {
@@ -192,7 +192,7 @@ describe('Vrigo AI Architecture: Book Context, Streaming & Writing Mode', () => 
       })
     }
 
-    const AIFactoryModule = await import('../src/main/services/ai/AIFactory')
+    const AIFactoryModule = await import('../src/renderer/src/ai/AIFactory')
     vi.spyOn(AIFactoryModule.AIFactory, 'createProvider').mockReturnValue(fakeProvider as any)
 
     const result = await AIService.streamChat(

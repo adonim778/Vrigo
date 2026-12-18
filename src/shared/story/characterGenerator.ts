@@ -1,5 +1,5 @@
 import { FEMALE_NAMES, MALE_NAMES, UNISEX_NAMES, SURNAMES } from '../wheels/turkishNames'
-import { Character } from '../../main/types'
+import { Character } from '../types'
 
 export type GenderType = 'female' | 'male' | 'unisex'
 

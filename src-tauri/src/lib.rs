@@ -17,6 +17,8 @@ mod storage;
 mod story;
 mod text;
 mod update;
+#[cfg(test)]
+mod tests;
 mod webdata;
 mod window;
 

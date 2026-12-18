@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { getGreeting } from '../src/shared/library/greetingUtils'
-import { RecentProject, LibraryFolder } from '../src/main/types'
+import { RecentProject, LibraryFolder } from '../src/shared/types'
 
 describe('Library Greeting and Inspiration System', () => {
   it('generates non-empty greeting and inspiration quotes in Turkish', () => {

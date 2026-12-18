@@ -1,4 +1,4 @@
-import { ProjectData, AIDocumentContext, AIContextSourceRef } from '../../main/types'
+import { ProjectData, AIDocumentContext, AIContextSourceRef } from '../types'
 
 export interface BuildBookContextOptions {
   project: ProjectData

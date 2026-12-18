@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import type { api } from '../../preload'
+import type { api } from './bridge/vrigoApi'
 
 declare global {
   /** App version from package.json, injected at build time. */

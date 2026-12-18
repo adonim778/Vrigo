@@ -2,11 +2,11 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import fs from 'fs'
 import path from 'path'
 import os from 'os'
-import { SettingsService } from '../src/main/services/SettingsService'
-import { AIFactory } from '../src/main/services/ai/AIFactory'
-import { OllamaProvider } from '../src/main/services/ai/OllamaProvider'
-import { AIService } from '../src/main/services/ai/AIService'
-import { AIStreamChunk, VrigoSettings } from '../src/main/types'
+import { SettingsService, resetSettings } from './helpers/aiHost'
+import { AIFactory } from '../src/renderer/src/ai/AIFactory'
+import { OllamaProvider } from '../src/renderer/src/ai/OllamaProvider'
+import { AIService } from '../src/renderer/src/ai/AIService'
+import { AIStreamChunk, VrigoSettings } from '../src/shared/types'
 
 describe('Vrigo AI Modernization Test Suite', () => {
   let testRoot: string

@@ -3,7 +3,7 @@
  * read without opening it on screen.
  */
 
-import type { Chapter, ProjectData, Scene } from '../../main/types'
+import type { Chapter, ProjectData, Scene } from '../types'
 
 interface ReadOutcome {
   ok: boolean

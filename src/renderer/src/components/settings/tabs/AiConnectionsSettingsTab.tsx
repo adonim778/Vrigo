@@ -28,7 +28,7 @@ function clients(tr: boolean): Client[] {
         : 'Paste into the file opened by Settings › Developer › Edit Config in Claude (if it already lists servers, add only the "vrigo" entry). Quit and reopen Claude.',
       code: (s) =>
         JSON.stringify(
-          { mcpServers: { vrigo: { command: s.command, args: [s.scriptPath], env: { ELECTRON_RUN_AS_NODE: '1' } } } },
+          { mcpServers: { vrigo: { command: s.command, args: s.args } } },
           null,
           2
         )
@@ -41,8 +41,7 @@ function clients(tr: boolean): Client[] {
         [
           '[mcp_servers.vrigo]',
           `command = ${JSON.stringify(s.command)}`,
-          `args = [${JSON.stringify(s.scriptPath)}]`,
-          'env = { ELECTRON_RUN_AS_NODE = "1" }',
+          `args = ${JSON.stringify(s.args)}`,
           'tool_timeout_sec = 180'
         ].join('\n')
     },

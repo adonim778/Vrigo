@@ -70,7 +70,7 @@ describe('brand', () => {
     expect(offenders).toEqual([])
   })
 
-  it('keeps the electron window title', () => {
-    expect(read('src/main/index.ts')).toContain("title: 'Vrigo'")
+  it('keeps the window title', () => {
+    expect(read('src-tauri/src/window.rs')).toContain('.title("Vrigo")')
   })
 })

@@ -10,7 +10,7 @@ import {
   generateConnectedCharacter,
   getCurrentYear
 } from '../src/shared/story/characterGenerator'
-import { Character } from '../src/main/types'
+import { Character } from '../src/shared/types'
 
 describe('Character Generator & Card System (Aşama 1)', () => {
   const currentYear = getCurrentYear()

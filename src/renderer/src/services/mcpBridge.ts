@@ -11,6 +11,8 @@ import { showToast } from '../store/toastStore'
 import { executeAppAction, type ActionOutcome } from '../components/ai/appActionExecutor'
 import { executeSaveFlush } from './saveCoordinator'
 import { findExact, readFromProject, searchProject, PROJECT_READ_TOOLS } from '../../../shared/mcp/reading'
+import { MCP_TOOLS, MCP_INSTRUCTIONS } from '../../../shared/mcp/tools'
+import { resolveCoverArgs } from './coverImage'
 import { THEME_IDS } from '../../../shared/themes'
 import { LANGUAGE_CODES } from '../../../shared/i18n/languages'
 import {
@@ -741,10 +743,20 @@ async function dispatch(name: string, args: Args): Promise<ActionOutcome> {
 
 const QUIET = /^(list_|get_|read_|search_)/
 
+/** Cover artwork arrives as SVG, a file or a link; turn it into stored data before the tool runs. */
+async function withCover(name: string, args: Args): Promise<Args> {
+  if (name === 'set_cover') {
+    const { book, ...cover } = args
+    return { book, ...(await resolveCoverArgs(cover)) }
+  }
+  if (name === 'create_book' && args.cover) return { ...args, cover: await resolveCoverArgs(args.cover) }
+  return args
+}
+
 export async function runMcpTool(name: string, args: Args): Promise<ActionOutcome> {
   let outcome: ActionOutcome
   try {
-    outcome = await dispatch(name, args)
+    outcome = await dispatch(name, await withCover(name, args))
   } catch (err: any) {
     outcome = { ok: false, message: err?.message || String(err) }
   }
@@ -759,7 +771,9 @@ export async function runMcpTool(name: string, args: Args): Promise<ActionOutcom
   return outcome
 }
 
-/** Starts listening for tool calls from the main process. Returns an unsubscribe function. */
+/** Starts listening for tool calls from AI clients and announces the tools. Returns an unsubscribe function. */
 export function startMcpBridge(): () => void {
-  return api()?.mcp?.onToolCall?.(runMcpTool) ?? (() => {})
+  const off = api()?.mcp?.onToolCall?.(runMcpTool) ?? (() => {})
+  void api()?.mcp?.register?.(MCP_TOOLS, MCP_INSTRUCTIONS)
+  return off
 }

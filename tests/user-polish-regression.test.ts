@@ -52,10 +52,8 @@ describe("User Feedback Polish & Anti-Regression Suite (7 Items)", () => {
     expect(editorSrc).not.toContain("editor-save-text")
   })
 
-  it("Stage 4: Windows main window icon configuration loads multi-depth icon.ico on win32", () => {
-    const mainSrc = read("src/main/index.ts")
-    expect(mainSrc).toContain("process.platform === 'win32'")
-    expect(mainSrc).toContain("resources/icon.ico")
-    expect(mainSrc).toContain("resources/icon.png")
+  it('Stage 4: the Windows window and installer use the multi-size icon.ico', () => {
+    const config = JSON.parse(read('src-tauri/tauri.conf.json'))
+    expect(config.bundle.icon).toContain('icons/icon.ico')
   })
 })

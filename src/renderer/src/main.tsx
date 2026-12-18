@@ -1,3 +1,4 @@
+import './bridge/vrigoApi'
 import './services/legacyStorage'
 import { installMotion, installPageTurn } from './utils/pageTurn'
 import React from 'react'

@@ -1,4 +1,4 @@
-import { ProjectData } from '../../main/types'
+import { ProjectData } from '../types'
 import { normalizeSearchText, createContextExcerpt, ExcerptMatch } from './searchNormalizer'
 
 export type NavigationSection =

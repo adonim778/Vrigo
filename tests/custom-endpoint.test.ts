@@ -1,13 +1,10 @@
-import { describe, it, expect, beforeAll } from 'vitest'
-import { AIFactory } from '../src/main/services/ai/AIFactory'
-import { CustomProvider } from '../src/main/services/ai/CustomProvider'
-import { OpenAIProvider } from '../src/main/services/ai/OpenAIProvider'
-import { setupAiNetwork } from '../src/main/services/ai/aiNetwork'
+import { describe, it, expect } from 'vitest'
+import { AIFactory } from '../src/renderer/src/ai/AIFactory'
+import { CustomProvider } from '../src/renderer/src/ai/CustomProvider'
+import { OpenAIProvider } from '../src/renderer/src/ai/OpenAIProvider'
+import './helpers/aiHost'
 
 describe('Custom Endpoint Integration', () => {
-  beforeAll(() => {
-    setupAiNetwork()
-  })
 
   it('normalizes base URLs correctly', () => {
     const provider1 = new OpenAIProvider('key', 'glm-5.3', 'https://llm.example.com/v1')

@@ -6,7 +6,7 @@ export interface McpStatus {
   token: string
   url: string
   error: string | null
-  /** Executable MCP clients launch for the stdio bridge (Vrigo itself, in Node mode). */
+  /** Program and arguments an MCP client launches for the stdio bridge (Vrigo itself). */
   command: string
-  scriptPath: string
+  args: string[]
 }
