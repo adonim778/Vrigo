@@ -277,7 +277,7 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
                       )}
                     </div>
                     <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                      Metin analizi, tutarlılık ve karakter tespiti
+                      Metinde geçen yeni karakterlerin tespiti
                     </span>
                   </div>
                 </div>

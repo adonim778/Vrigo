@@ -328,7 +328,7 @@ export const tr = {
     aiAllowDocEditDesc: 'AI mevcut kısmı okuyabilir ve onayınıza sunulacak düzenleme önerileri oluşturabilir',
     aiAllowAppControl: 'Vrigo Uygulama Kontrolü (Beta)',
     aiAllowAppControlDesc: 'AI kısım oluşturma ve başlık değiştirme gibi kontrollü eylemleri önerebilir',
-    aiWarningsHeader: 'Kurgusal Tutarlılık & Vurgulama',
+    aiWarningsHeader: 'Akıllı Uyarılar & Vurgulama',
     characterHighlight: 'Karakter Tanıma (Yeşil Alt Çizgi)',
     characterHighlightDesc: 'Hikâye Ansiklopedisinde kayıtlı karakter isimlerinin altını yeşil renkle çizer',
     aiWarnings: 'Akıllı Uyarılar (Yeni Karakter Tespiti)',
@@ -339,7 +339,7 @@ export const tr = {
     macroPipeRequired: "Şablonda imleç konumu için en az bir '|' karakteri bulunmalıdır (örn: “|”).",
     macroShortcutConflict: 'Bu kısayol başka bir makro tarafından kullanılıyor.',
     aiConnected: 'Ollama bağlı',
-    aiNotConnected: 'Ollama bağlantısı yok',
+    aiNotConnected: 'Bağlantı yok',
     aiRefreshModels: 'Modelleri Yenile',
     aiPrivacyLocal: 'Yerel ve Gizli: Taslağınız, kısımlarınız ve Story Bible verileriniz tamamen bilgisayarınızda kalır, internete gönderilmez.',
     aiPrivacyCloud: 'Bulut Sağlayıcı: Seçilen modele yalnızca ilgili kısım bağlamı ve isteminiz API üzerinden gönderilir.',
@@ -400,7 +400,7 @@ export const tr = {
     notConfigured: 'Yapay zeka asistanı henüz yapılandırılmadı. Lütfen Ayarlar sayfasından bir sağlayıcı seçip API anahtarınızı veya yerel Ollama adresinizi girin.',
     openSettings: 'Yapay Zeka Ayarlarını Aç',
     noContextSelected: 'Metin veya kısım seçilmedi. Devam etmek için editörde bir metin seçin.',
-    warningsTitle: 'Kurgusal Tutarlılık ve AI Uyarıları',
+    warningsTitle: 'AI Uyarıları',
     warningsEmpty: 'Bekleyen uyarı yok. Metniniz tutarlı.',
     addCharacter: 'Karakter Olarak Ekle',
     dismiss: 'Yoksay',
@@ -495,31 +495,27 @@ export const tr = {
         desc: 'Yaratıcı tıkanıklıkları aşmak için zengin Türkçe ve dünya kültürlerinden karakter isimleri, meslekler, mekânlar ve çatışma çarklarını çevirin.'
       },
       {
-        title: '11. Kurgusal Tutarlılık & Mantık Denetimi',
-        desc: 'Karakterlerin aynı anda farklı yerlerde bulunması gibi süreklilik ve mantık hatalarını otomatik olarak tespit edip uyarır.'
-      },
-      {
-        title: '12. Yapay Zeka Yazı Asistanı',
+        title: '11. Yapay Zeka Yazı Asistanı',
         desc: 'Yazarı besleyen, asla metninizi izinsiz devralmayan edebi bir asistan. Betimleme zenginleştirme, ton kontrolü ve yaratıcı öneriler sunar.'
       },
       {
-        title: '13. Zen Odak Modu',
+        title: '12. Zen Odak Modu',
         desc: 'F11 ile tüm arayüz butonlarını ve panellerini gizleyin; yalnızca siz, kelimeleriniz ve sonsuz edebi akış kalsın.'
       },
       {
-        title: '14. Sağ Bilgi & Hızlı Referans Paneli',
+        title: '13. Sağ Bilgi & Hızlı Referans Paneli',
         desc: 'Yazı yazarken sahneyle ilişkili karakterleri, mekânları ve araştırma notlarını yan panelde anında görüntüleyin.'
       },
       {
-        title: '15. Dışa Aktarma & Güvenli Yedekleme',
+        title: '14. Dışa Aktarma & Güvenli Yedekleme',
         desc: 'Kitabınızı Microsoft Word (.docx), EPUB veya baskıya hazır sayfa numaralı PDF olarak derleyin. Yerel otomatik anlık görüntülerle çalışmanız daima güvendedir.'
       },
       {
-        title: '16. Klavye Kısayolları',
+        title: '15. Klavye Kısayolları',
         desc: 'Elinizi klavyeden kaldırmadan yazmanızı sağlayan profesyonel kısayollarla stüdyoyu en yüksek verimle yönetin.'
       },
       {
-        title: '17. Tebrikler, Artık Hazırsın!',
+        title: '16. Tebrikler, Artık Hazırsın!',
         desc: "VRIGO'nun tüm temel araçlarını keşfettin. Artık hikâyenin ilk cümlesini yazma vakti. İlhamın bol, kalemin daima keskin olsun."
       }
     ]

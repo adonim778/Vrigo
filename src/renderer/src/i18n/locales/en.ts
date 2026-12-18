@@ -328,7 +328,7 @@ export const en = {
     aiAllowDocEditDesc: 'Allows AI to inspect the active scene and propose changes for your review',
     aiAllowAppControl: 'Vrigo Application Control (Beta)',
     aiAllowAppControlDesc: 'Allows AI to suggest running controlled actions like scene creation or renaming',
-    aiWarningsHeader: 'Smart Warnings & Continuity',
+    aiWarningsHeader: 'Smart Warnings & Highlighting',
     characterHighlight: 'Character Recognition (Green Underline)',
     characterHighlightDesc: 'Draws a subtle green underline beneath names registered in Story Bible',
     aiWarnings: 'Smart Warnings (New Character Detection)',
@@ -339,7 +339,7 @@ export const en = {
     macroPipeRequired: "Template must contain at least one '|' character for cursor placement (e.g. “|”).",
     macroShortcutConflict: 'This shortcut is already in use by another macro.',
     aiConnected: 'Ollama connected',
-    aiNotConnected: 'Ollama not connected',
+    aiNotConnected: 'Not connected',
     aiRefreshModels: 'Refresh Models',
     aiPrivacyLocal: 'Local & Private: Your manuscript, scenes, and Story Bible remain completely offline on your device and are never sent to the internet.',
     aiPrivacyCloud: 'Cloud Provider: Only the active scene excerpt and your prompt are transmitted via API to the chosen external service.',
@@ -400,7 +400,7 @@ export const en = {
     notConfigured: 'AI Assistant is not configured yet. Please select a provider and enter your API key or local Ollama URL in Settings.',
     openSettings: 'Open AI Settings',
     noContextSelected: 'No text or scene selected. Select prose in the editor to proceed.',
-    warningsTitle: 'Narrative Continuity & AI Warnings',
+    warningsTitle: 'AI Warnings',
     warningsEmpty: 'No pending warnings. Your manuscript looks consistent.',
     addCharacter: 'Add to Story Bible',
     dismiss: 'Dismiss',
@@ -495,27 +495,23 @@ export const en = {
         desc: "Overcome writer's block by spinning curated name, occupation, location, and plot conflict wheels across multiple languages and cultures."
       },
       {
-        title: '11. Fiction Continuity & Logic Check',
-        desc: 'Automatically flag narrative continuity flaws, such as characters appearing in two places simultaneously or timeline mismatches.'
-      },
-      {
-        title: '12. AI Writing Assistant',
+        title: '11. AI Writing Assistant',
         desc: 'A literary assistant that enriches your voice rather than taking over. Use it for vivid descriptions, tone adjustments, and creative brainstorming.'
       },
       {
-        title: '13. Zen Focus Mode',
+        title: '12. Zen Focus Mode',
         desc: 'Press F11 to fade away all sidebars, headers, and UI chrome. Just you, your thoughts, and the pure flow of words.'
       },
       {
-        title: '14. Scene Details & Context Panel',
+        title: '13. Scene Details & Context Panel',
         desc: 'Pull up active characters, locations, and author notes in a collapsible side panel right next to your editor as you write.'
       },
       {
-        title: '15. Export & Automated Backups',
+        title: '14. Export & Automated Backups',
         desc: 'Compile your manuscript into Microsoft Word (.docx), EPUB, or print-ready PDF. Local milestone snapshots keep your hard work safe.'
       },
       {
-        title: '16. Keyboard Shortcuts',
+        title: '15. Keyboard Shortcuts',
         desc: 'Navigate the entire studio without taking your hands off the keyboard for maximal creative momentum.'
       },
       {

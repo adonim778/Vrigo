@@ -1,4 +1,5 @@
 import './bridge/vrigoApi'
+import './bridge/webviewDefaults'
 import './services/legacyStorage'
 import { installMotion, installPageTurn } from './utils/pageTurn'
 import React from 'react'

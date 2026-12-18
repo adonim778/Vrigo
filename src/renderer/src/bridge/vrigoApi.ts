@@ -46,10 +46,24 @@ import {
 
 type Result<T> = Promise<IpcResult<T>>
 
+function send<T>(channel: string, payload: unknown): Result<T> {
+  return invoke<IpcResult<T>>('ipc', { channel, payload })
+    .catch((error) => ({ success: false, error: String(error) }))
+}
+
+/** Requests that touch books or settings are carried out one by one, in the order they were made. */
+const ORDERED = /^(project|story|timeline|snapshot|backup|wheels|settings|bookshelf|storage|import|migration|update):/
+let queue: Promise<unknown> = Promise.resolve()
+
 /** Every request goes to the one Rust command, under the channel names the screens have always used. */
 function call<T = any>(channel: string, payload?: unknown): Result<T> {
-  return invoke<IpcResult<T>>('ipc', { channel, payload: payload ?? null })
-    .catch((error) => ({ success: false, error: String(error) }))
+  // Copied now: a queued request must carry the values as they were when it was made.
+  const data = payload === undefined || payload === null ? null : JSON.parse(JSON.stringify(payload))
+  // Opening without a path shows a folder picker, which must not hold up autosaves.
+  if (!ORDERED.test(channel) || (channel === 'project:open' && !data)) return send<T>(channel, data)
+  const result = queue.then(() => send<T>(channel, data))
+  queue = result
+  return result
 }
 
 /** AI work runs here (the network itself is Rust), wrapped in the same result shape. */

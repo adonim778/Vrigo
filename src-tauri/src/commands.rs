@@ -3,7 +3,7 @@ use crate::{history, js, migrate, project, settings, storage, story, update};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard};
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
@@ -42,8 +42,17 @@ fn extensions(filter: &Value) -> Vec<String> {
     js::strings(&filter["extensions"]).into_iter().filter(|e| e != "*").collect()
 }
 
+/// A file dialog owned by the main window, so it stays in front of it.
+fn file_dialog(app: &AppHandle) -> tauri_plugin_dialog::FileDialogBuilder<tauri::Wry> {
+    let dialog = app.dialog().file();
+    match app.get_webview_window("main") {
+        Some(window) => dialog.set_parent(&window),
+        None => dialog,
+    }
+}
+
 fn save_dialog(app: &AppHandle, title: &str, default_path: &str, filters: &[Value]) -> Value {
-    let mut dialog = app.dialog().file().set_title(title);
+    let mut dialog = file_dialog(app).set_title(title);
     if !default_path.is_empty() {
         let path = Path::new(default_path);
         if let Some(dir) = path.parent().filter(|d| !d.as_os_str().is_empty()) {
@@ -171,13 +180,11 @@ fn handle(app: &AppHandle, channel: &str, a: Value) -> Result<Value, String> {
     // Dialogs wait for the user, so they run without the data lock.
     match channel {
         "dialog:selectDirectory" => {
-            return Ok(picked(app.dialog().file().set_title("Select Project Directory").blocking_pick_folder()));
+            return Ok(picked(file_dialog(app).set_title("Select Project Directory").blocking_pick_folder()));
         }
         "dialog:selectImportFile" => {
             return Ok(picked(
-                app.dialog()
-                    .file()
-                    .set_title("Select Manuscript File to Import")
+                file_dialog(app).set_title("Select Manuscript File to Import")
                     .add_filter("Supported Files (*.txt, *.md, *.docx)", &["txt", "md", "markdown", "docx"])
                     .add_filter("Microsoft Word (*.docx)", &["docx"])
                     .add_filter("Markdown (*.md)", &["md", "markdown"])
@@ -191,9 +198,7 @@ fn handle(app: &AppHandle, channel: &str, a: Value) -> Result<Value, String> {
         }
         "wheels:selectImportFile" => {
             let chosen = picked(
-                app.dialog()
-                    .file()
-                    .set_title("İçe Aktarılacak İsim Listesini Seç")
+                file_dialog(app).set_title("İçe Aktarılacak İsim Listesini Seç")
                     .add_filter("İsim Listeleri (*.txt, *.json)", &["txt", "json"])
                     .blocking_pick_file(),
             );
@@ -218,7 +223,7 @@ fn handle(app: &AppHandle, channel: &str, a: Value) -> Result<Value, String> {
         }
         "system:getFonts" => return Ok(system_fonts()),
         "project:open" if a.as_str().unwrap_or("").is_empty() => {
-            let chosen = picked(app.dialog().file().set_title("Open Existing Vrigo Project").blocking_pick_folder());
+            let chosen = picked(file_dialog(app).set_title("Open Existing Vrigo Project").blocking_pick_folder());
             return match chosen.as_str() {
                 Some(path) => handle(app, "project:open", path.into()),
                 None => Ok(Value::Null),

@@ -48,6 +48,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         .min_inner_size(960.0, 640.0)
         .background_color(tauri::window::Color(channel_of(1), channel_of(3), channel_of(5), 255))
         .data_directory(env::get().user_data.join("WebView2"))
+        .zoom_hotkeys_enabled(true)
         .disable_drag_drop_handler() // the library and manuscript use the page's own drag and drop
         .on_navigation(move |url| {
             if internal(url) {
@@ -140,6 +141,7 @@ pub fn on_event(window: &Window, event: &WindowEvent) {
                 ))
                 .title("Kaydedilmemiş Değişiklikler")
                 .kind(MessageDialogKind::Warning)
+                .parent(&window)
                 .buttons(MessageDialogButtons::OkCancelCustom("Yine de Kapat".into(), "İptal".into()))
                 .blocking_show(),
         };

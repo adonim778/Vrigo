@@ -227,6 +227,7 @@ fn ask_approval(app: &AppHandle, name: &str, args: &serde_json::Map<String, Valu
         .message(format!("{label}\n\n{}", detail.join("\n")))
         .title(if turkish { "Yapay zekâ onay istiyor" } else { "An AI is asking for approval" })
         .kind(MessageDialogKind::Warning)
+        .parent(&window)
         .buttons(MessageDialogButtons::OkCancelCustom(allow.into(), deny.into()))
         .show(move |yes| {
             let _ = answer.send(yes);
