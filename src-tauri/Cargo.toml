@@ -1,0 +1,47 @@
+[package]
+name = "vrigo"
+version = "1.1.0"
+description = "Vrigo - desktop writing studio"
+authors = ["Vrigo"]
+edition = "2021"
+
+[lib]
+name = "vrigo_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+chrono = "0.4"
+rand = "0.8"
+regex = "1"
+base64 = "0.22"
+zip = { version = "2", default-features = false, features = ["deflate"] }
+reqwest = { version = "0.12", default-features = false, features = ["stream", "json", "rustls-tls"] }
+futures-util = "0.3"
+tokio = { version = "1", features = ["rt", "macros", "time", "sync"] }
+tiny_http = "0.12"
+
+[target.'cfg(windows)'.dependencies]
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_System_WinRT"] }
+windows-core = "0.62"
+rusty-leveldb = "3"
+sys-locale = "0.3"
+
+[features]
+custom-protocol = ["tauri/custom-protocol"]
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "unwind"
+strip = true

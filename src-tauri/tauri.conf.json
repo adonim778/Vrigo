@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Vrigo",
+  "version": "1.1.0",
+  "identifier": "com.vrigo.app",
+  "build": {
+    "beforeDevCommand": "npm run dev:web",
+    "devUrl": "http://localhost:5173",
+    "beforeBuildCommand": "npm run build:web",
+    "frontendDist": "../dist-web"
+  },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; script-src 'self'; connect-src ipc: http://ipc.localhost",
+      "devCsp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico", "icons/icon.png", "icons/128x128.png"],
+    "copyright": "Copyright © 2026 Vrigo",
+    "category": "Productivity",
+    "shortDescription": "Vrigo",
+    "windows": {
+      "nsis": { "installMode": "both", "languages": ["Turkish", "English"], "displayLanguageSelector": false }
+    }
+  }
+}

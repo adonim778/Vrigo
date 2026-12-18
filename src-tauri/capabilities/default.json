@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The main window may only listen for events; all work goes through Vrigo's own command.",
+  "windows": ["main"],
+  "permissions": ["core:event:default"]
+}
