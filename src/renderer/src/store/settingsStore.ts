@@ -26,6 +26,13 @@ interface SettingsStoreState {
 
 const getApi = () => (window as any).vrigoApi
 
+/** Writes just these settings on top of what is on disk now. */
+async function saveOnly(patch: Partial<VrigoSettings>): Promise<void> {
+  const api = getApi()
+  const fresh = await api?.getSettings?.()
+  if (fresh?.success && fresh.data) await api.saveSettings({ ...fresh.data, ...patch })
+}
+
 export const useSettingsStore = create<SettingsStoreState>((set, get) => ({
   settings: null,
   isLoading: false,
@@ -117,7 +124,7 @@ export const useSettingsStore = create<SettingsStoreState>((set, get) => ({
     set({ settings: updated })
     const api = getApi()
     if (api?.saveSettings) {
-      await api.saveSettings(updated)
+      await saveOnly({ shortcuts: updated.shortcuts })
     }
   },
 
@@ -128,7 +135,7 @@ export const useSettingsStore = create<SettingsStoreState>((set, get) => ({
     set({ settings: updated })
     const api = getApi()
     if (api?.saveSettings) {
-      await api.saveSettings(updated)
+      await saveOnly({ writingMacros: macros })
     }
   },
 
@@ -139,7 +146,7 @@ export const useSettingsStore = create<SettingsStoreState>((set, get) => ({
     set({ settings: updated })
     const api = getApi()
     if (api?.saveSettings) {
-      await api.saveSettings(updated)
+      await saveOnly({ animationsEnabled: enabled })
     }
   },
 
@@ -150,7 +157,7 @@ export const useSettingsStore = create<SettingsStoreState>((set, get) => ({
     set({ settings: updated })
     const api = getApi()
     if (api?.saveSettings) {
-      await api.saveSettings(updated)
+      await saveOnly({ authorName: name })
     }
   },
 
@@ -161,7 +168,7 @@ export const useSettingsStore = create<SettingsStoreState>((set, get) => ({
     set({ settings: updated })
     const api = getApi()
     if (api?.saveSettings) {
-      await api.saveSettings(updated)
+      await saveOnly(newSettings)
     }
   }
 }))

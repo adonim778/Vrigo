@@ -8,6 +8,8 @@ interface RecentState {
   bookshelves: Bookshelf[]
   activeBookshelfId: string
   isLoading: boolean
+  /** True once the writer has dragged books into their own order. */
+  manualOrder: boolean
   loadRecent: () => Promise<void>
   removeRecent: (projectPath: string) => Promise<void>
   updateCover: (projectPath: string, cover: BookCover) => Promise<void>
@@ -34,6 +36,7 @@ export const useRecentStore = create<RecentState>((set, get) => ({
   bookshelves: [],
   activeBookshelfId: DEFAULT_BOOKSHELF_ID,
   isLoading: false,
+  manualOrder: false,
 
   loadRecent: async () => {
     set({ isLoading: true })
@@ -49,6 +52,7 @@ export const useRecentStore = create<RecentState>((set, get) => ({
           folders: data.libraryFolders || [],
           bookshelves: data.bookshelves || [],
           activeBookshelfId,
+          manualOrder: data.libraryManualOrder === true,
           isLoading: false
         })
       } else {
@@ -123,21 +127,14 @@ export const useRecentStore = create<RecentState>((set, get) => ({
 
   reorderProjects: async (orderedPaths: string[]) => {
     const { recentProjects, folders } = get()
-    const pathMap = new Map(recentProjects.map((p) => [p.path, p]))
-    const reordered: RecentProject[] = []
+    const place = new Map(orderedPaths.map((path, index) => [path, index]))
+    // Only the `order` numbers change; the list itself stays as it is for everything else that reads it.
+    const reordered: RecentProject[] = recentProjects.map((p, index) => ({
+      ...p,
+      order: place.get(p.path) ?? orderedPaths.length + index
+    }))
 
-    orderedPaths.forEach((path, idx) => {
-      const item = pathMap.get(path)
-      if (item) {
-        reordered.push({ ...item, order: idx })
-        pathMap.delete(path)
-      }
-    })
-    Array.from(pathMap.values()).forEach((item, idx) => {
-      reordered.push({ ...item, order: orderedPaths.length + idx })
-    })
-
-    set({ recentProjects: reordered })
+    set({ recentProjects: reordered, manualOrder: true })
 
     try {
       const api = getApi()
@@ -152,6 +149,7 @@ export const useRecentStore = create<RecentState>((set, get) => ({
           ...settingsRes.data,
           recentProjects: merged,
           libraryBookOrder: merged.map((r) => r.path),
+          libraryManualOrder: true,
           libraryFolders: folders
         })
       }

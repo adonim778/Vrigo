@@ -492,6 +492,8 @@ export interface VrigoSettings {
   authorName?: string
   libraryFolders?: LibraryFolder[]
   libraryBookOrder?: string[]
+  /** Set once the writer drags books: the library then keeps their order. */
+  libraryManualOrder?: boolean
   bookshelves?: Bookshelf[]
   activeBookshelfId?: string
 }

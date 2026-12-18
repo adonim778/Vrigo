@@ -1,5 +1,4 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react'
-import { languageInfo } from '../../../../shared/i18n/languages'
 import {
   Search,
   Plus,
@@ -24,6 +23,7 @@ import { createSampleBook } from '../../services/sampleBook'
 import { showToast } from '../../store/toastStore'
 import { ArrowLeft, FolderOpen } from 'lucide-react'
 import { useRecentStore } from '../../store/recentStore'
+import { sortLibrary, moveBook } from '../../../../shared/library/sortLibrary'
 import { useProjectStore } from '../../store/projectStore'
 import { BookCover } from './BookCover'
 import { SeriesBoxCard } from './SeriesBoxCard'
@@ -33,7 +33,6 @@ import { ChangeCoverModal } from '../dialogs/ChangeCoverModal'
 import { verifyPassword } from '../../utils/security'
 
 export type LibraryFilterTab = 'all' | 'manuscript' | 'draft' | 'archived'
-export type LibrarySortOption = 'recent' | 'opened' | 'name' | 'progress' | 'words'
 export type LibraryViewMode = 'grid' | 'list'
 
 export interface FullLibraryViewProps {
@@ -98,10 +97,10 @@ export const FullLibraryView: React.FC<FullLibraryViewProps> = ({
       setCreatingSample(false)
     }
   }
-  const isTr = language === 'tr'
 
   // Stores for fallback operations
   const openProject = useProjectStore((s) => s.openProject)
+  const arranged = useRecentStore((s) => s.manualOrder)
   const {
     loadRecent,
     removeRecent,
@@ -124,7 +123,6 @@ export const FullLibraryView: React.FC<FullLibraryViewProps> = ({
       setFilterTab(initialFilterTab)
     }
   }, [initialFilterTab])
-  const [sortBy] = useState<LibrarySortOption>('recent')
   const [viewMode] = useState<LibraryViewMode>('grid')
 
   // Menu state (Context Menu & 3-dots menu)
@@ -231,33 +229,8 @@ export const FullLibraryView: React.FC<FullLibraryViewProps> = ({
       )
     }
 
-    // Sort order
-    if (sortBy === 'name') {
-      result.sort((a, b) => a.title.localeCompare(b.title, languageInfo(language).locale))
-    } else if (sortBy === 'opened') {
-      result.sort((a, b) => new Date(b.lastOpenedAt).getTime() - new Date(a.lastOpenedAt).getTime())
-    } else if (sortBy === 'words') {
-      result.sort((a, b) => effectiveWordCount(b) - effectiveWordCount(a))
-    } else if (sortBy === 'progress') {
-      const calcP = (p: RecentProject) => {
-        const words = effectiveWordCount(p)
-        if (words > 0) {
-          return Math.min(95, Math.max(15, Math.round((words / 50000) * 100)))
-        }
-        return 15
-      }
-      result.sort((a, b) => calcP(b) - calcP(a))
-    } else {
-      // 'recent'
-      result.sort((a, b) => {
-        const timeA = new Date(a.lastOpenedAt).getTime()
-        const timeB = new Date(b.lastOpenedAt).getTime()
-        return timeB - timeA
-      })
-    }
-
-    return result
-  }, [tabProjects, folders, searchQuery, sortBy, isTr])
+    return sortLibrary(result, arranged)
+  }, [tabProjects, folders, searchQuery, arranged])
 
   // Map of books inside folders
   const folderBookMap = useMemo(() => {
@@ -660,18 +633,14 @@ export const FullLibraryView: React.FC<FullLibraryViewProps> = ({
 
     if (!sourcePath || sourcePath === targetBook.path) return
 
-    const currentIdx = filteredAndSortedProjects.findIndex((b) => b.path === sourcePath)
-    const targetIdx = filteredAndSortedProjects.findIndex((b) => b.path === targetBook.path)
-    if (currentIdx >= 0 && targetIdx >= 0) {
-      const reordered = [...filteredAndSortedProjects]
-      const [removed] = reordered.splice(currentIdx, 1)
-      reordered.splice(targetIdx, 0, removed)
-      const orderedPaths = reordered.map((b) => b.path)
-      if (onReorderProjects) {
-        onReorderProjects(orderedPaths)
-      } else {
-        reorderProjects(orderedPaths)
-      }
+    // Worked out over the whole shelf, so dragging while searching does not jumble hidden books.
+    const paths = sortLibrary(projects, arranged).map((b) => b.path)
+    const next = moveBook(paths, sourcePath, targetBook.path)
+    if (next === paths) return
+    if (onReorderProjects) {
+      onReorderProjects(next)
+    } else {
+      reorderProjects(next)
     }
   }
 
