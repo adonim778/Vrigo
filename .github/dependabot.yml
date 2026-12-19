@@ -3,15 +3,30 @@ updates:
   - package-ecosystem: npm
     directory: /
     schedule: { interval: monthly }
+    open-pull-requests-limit: 3
     groups:
+      # Vite, its React plugin and Vitest have peer requirements on each other: update together.
+      frontend-toolchain:
+        patterns: ["vite", "@vitejs/*", "vitest", "@vitest/*"]
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Types follow the Node version used in CI (24).
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: cargo
     directory: /src-tauri
     schedule: { interval: monthly }
+    open-pull-requests-limit: 3
     groups:
       minor-and-patch:
         update-types: [minor, patch]
+    ignore:
+      # Must match the version webview2-com uses; bump by hand together with it.
+      - dependency-name: "windows"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "windows-core"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
