@@ -2,7 +2,9 @@
 name = "vrigo"
 version = "1.1.0"
 description = "Vrigo - desktop writing studio"
-authors = ["Vrigo"]
+authors = ["Adnan Efe Yavuz"]
+license = "GPL-3.0-or-later"
+publish = false
 edition = "2021"
 
 [lib]

@@ -2,8 +2,10 @@
   "name": "vrigo",
   "productName": "Vrigo",
   "version": "1.1.0",
-  "description": "Vrigo - desktop writing studio",
-  "author": "Vrigo",
+  "description": "A desktop writing studio for novelists: manuscript, story planning, characters and export, with optional AI you control.",
+  "private": true,
+  "license": "GPL-3.0-or-later",
+  "author": "Adnan Efe Yavuz",
   "scripts": {
     "dev": "tauri dev",
     "dev:web": "vite",

@@ -20,7 +20,8 @@
     "active": true,
     "targets": ["nsis"],
     "icon": ["icons/icon.ico", "icons/icon.png", "icons/128x128.png"],
-    "copyright": "Copyright © 2026 Vrigo",
+    "copyright": "Copyright © 2026 Adnan Efe Yavuz",
+    "license": "GPL-3.0-or-later",
     "category": "Productivity",
     "shortDescription": "Vrigo",
     "windows": {
