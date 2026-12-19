@@ -2,6 +2,10 @@
 
 Notable changes to Vrigo. Versions follow [semantic versioning](https://semver.org).
 
+## 1.1.1
+
+- MSI installer and a portable ZIP, next to the setup program.
+
 ## 1.1.0
 
 First public release.

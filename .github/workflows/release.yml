@@ -1,6 +1,6 @@
 name: Release
 
-# Push a tag such as v1.1.0 to build the Windows installer and attach it to a draft release.
+# Push a tag such as v1.1.0 to build the Windows packages and attach them to a draft release.
 on:
   push:
     tags: ['v*']
@@ -31,8 +31,22 @@ jobs:
           tagName: ${{ github.ref_name }}
           releaseName: Vrigo ${{ github.ref_name }}
           releaseBody: |
-            Windows installer for Vrigo ${{ github.ref_name }}. See CHANGELOG.md for what changed.
+            Vrigo ${{ github.ref_name }} for Windows. See CHANGELOG.md for what changed.
 
-            The installer is not code-signed, so Windows SmartScreen may warn on first run.
+            - `setup.exe`: installer for your user account (recommended)
+            - `.msi`: for managed or all-users installation
+            - `portable.zip`: unzip and run, no installation
+
+            The files are not code-signed, so Windows SmartScreen may warn on first run.
           releaseDraft: true
           prerelease: false
+
+      - name: Attach the portable package
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          $zip = "Vrigo_${version}_x64-portable.zip"
+          Compress-Archive -Path src-tauri/target/release/vrigo.exe, LICENSE -DestinationPath $zip
+          gh release upload "${{ github.ref_name }}" $zip --clobber

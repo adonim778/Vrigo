@@ -12,8 +12,16 @@ Built with Tauri 2: a Rust core and a React interface. Free and open source unde
 
 ## Get it
 
-Download the Windows installer from the [releases page](../../releases/latest), or
-[build it yourself](#build-from-source). Vrigo is a Windows app, developed and tested on Windows 11; it has
+Pick a file on the [releases page](../../releases/latest):
+
+| File | For |
+| --- | --- |
+| `Vrigo_…_x64-setup.exe` | Most people. Installs for your user account, no administrator rights. |
+| `Vrigo_…_x64_en-US.msi` | Managed computers, or installing for all users. |
+| `Vrigo_…_x64-portable.zip` | No installation: unzip and run `vrigo.exe`. Needs WebView2 (included in Windows 11). Books and settings are stored in the same places as with the installer. |
+
+Use either the `.exe` or the `.msi`, not both. You can also [build it yourself](#build-from-source).
+ Vrigo is a Windows app, developed and tested on Windows 11; it has
 not been tried on Windows 10 yet. The installer is not code-signed, so SmartScreen may warn you the first time.
 
 ## Contents
