@@ -24,7 +24,7 @@ serde_json = { version = "1", features = ["preserve_order"] }
 chrono = "0.4"
 rand = "0.8"
 regex = "1"
-base64 = "0.22"
+base64 = "0.23"
 zip = { version = "2", default-features = false, features = ["deflate"] }
 reqwest = { version = "0.12", default-features = false, features = ["stream", "json", "rustls-tls"] }
 futures-util = "0.3"
