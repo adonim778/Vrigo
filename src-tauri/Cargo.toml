@@ -35,7 +35,7 @@ tiny_http = "0.12"
 webview2-com = "0.39"
 windows = { version = "0.62", features = ["Win32_System_WinRT"] }
 windows-core = "0.62"
-rusty-leveldb = "3"
+rusty-leveldb = "4"
 sys-locale = "0.3"
 
 [features]
