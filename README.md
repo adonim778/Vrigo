@@ -20,6 +20,16 @@ Pick a file on the [releases page](../../releases/latest):
 | `Vrigo_…_x64_en-US.msi` | Managed computers, or installing for all users. |
 | `Vrigo_…_x64-portable.zip` | No installation: unzip and run `vrigo.exe`. Needs WebView2 (included in Windows 11). Books and settings are stored in the same places as with the installer. |
 
+With [Scoop](https://scoop.sh) (installs the portable package):
+
+```powershell
+scoop bucket add vrigo https://github.com/adonim778/Vrigo
+```
+
+```powershell
+scoop install vrigo
+```
+
 Use either the `.exe` or the `.msi`, not both. You can also [build it yourself](#build-from-source).
  Vrigo is a Windows app, developed and tested on Windows 11; it has
 not been tried on Windows 10 yet. The installer is not code-signed, so SmartScreen may warn you the first time.

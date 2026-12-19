@@ -1,0 +1,22 @@
+{
+    "version": "1.1.1",
+    "description": "A desktop writing studio for novelists and storytellers",
+    "homepage": "https://github.com/adonim778/Vrigo",
+    "license": "GPL-3.0-or-later",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/adonim778/Vrigo/releases/download/v1.1.1/Vrigo_1.1.1_x64-portable.zip",
+            "hash": "40a90b2ae725335b7ec583afc3c877659ad402ceecb91fd92d1f542497ded533"
+        }
+    },
+    "bin": "vrigo.exe",
+    "shortcuts": [["vrigo.exe", "Vrigo"]],
+    "checkver": "github",
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/adonim778/Vrigo/releases/download/v$version/Vrigo_$version_x64-portable.zip"
+            }
+        }
+    }
+}

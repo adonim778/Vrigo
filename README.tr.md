@@ -20,6 +20,16 @@ Tauri 2 ile yazıldı: Rust motoru, React arayüzü. GPL-3.0-or-later lisanslı,
 | `Vrigo_…_x64_en-US.msi` | Yönetilen bilgisayarlar ya da tüm kullanıcılar için kurulum. |
 | `Vrigo_…_x64-portable.zip` | Kurulumsuz: aç ve `vrigo.exe` dosyasını çalıştır. WebView2 gerekir (Windows 11'de hazır gelir). Kitaplar ve ayarlar kurulu sürümle aynı yerlerde durur. |
 
+[Scoop](https://scoop.sh) ile (taşınabilir paketi kurar):
+
+```powershell
+scoop bucket add vrigo https://github.com/adonim778/Vrigo
+```
+
+```powershell
+scoop install vrigo
+```
+
 `.exe` ya da `.msi`den yalnızca birini kullan. İstersen [kendin de derleyebilirsin](#kaynaktan-derleme).
  Vrigo bir Windows uygulaması; Windows 11'de geliştirildi ve denendi,
 Windows 10'da henüz denenmedi. Kurulum dosyası imzalı değil; SmartScreen ilk açılışta uyarabilir.
