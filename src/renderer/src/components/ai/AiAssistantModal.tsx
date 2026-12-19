@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react'
 import { Modal } from '../common/Modal'
 import { Button } from '../common/Button'
-import { useTranslation } from '../../i18n/i18nStore'
+import { useTranslation, tt } from '../../i18n/i18nStore'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useProjectStore } from '../../store/projectStore'
 import { AIAction, AIScope } from '../../types'
@@ -105,10 +105,10 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
         setGeneratedText(res.data.text)
         setModelUsed(res.data.modelUsed)
       } else {
-        setErrorMessage(res.error || 'Failed to generate response.')
+        setErrorMessage(res.error || tt('aiModalUi.failed'))
       }
     } catch (err: any) {
-      setErrorMessage(err.message || 'Error occurred while contacting AI provider.')
+      setErrorMessage(err.message || tt('aiModalUi.providerError'))
     } finally {
       setIsGenerating(false)
     }
@@ -302,7 +302,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
             type="text"
             value={customPrompt}
             onChange={(e) => setCustomPrompt(e.target.value)}
-            placeholder="e.g. emphasize sensory smells and quiet tension"
+            placeholder={tt('aiModalUi.instructionHint')}
             style={{
               width: '100%',
               padding: '8px 12px',
@@ -321,7 +321,7 @@ export const AiAssistantModal: React.FC<AiAssistantModalProps> = ({
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ fontSize: '11.5px', fontWeight: 700, textTransform: 'none', letterSpacing: '0', color: 'var(--accent)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <Sparkles size={14} />
-                <span>AI Proposal Preview</span>
+                <span>{tt('aiModalUi.preview')}</span>
               </div>
               {modelUsed && (
                 <span style={{ fontSize: '11px', color: 'var(--text-faint)' }}>{modelUsed}</span>

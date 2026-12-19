@@ -121,7 +121,7 @@ export const MiniAiFixButton: React.FC<MiniAiFixButtonProps> = ({ editor }) => {
       ) : (
         <span style={{ color: 'var(--accent)', fontSize: '11px' }}>✦</span>
       )}
-      <span>{isFixing ? t('editor.quickFixRunning') : t('editor.quickFixCompact')}</span>
+      <span className="mini-ai-label">{isFixing ? t('editor.quickFixRunning') : t('editor.quickFixCompact')}</span>
     </button>
   )
 }

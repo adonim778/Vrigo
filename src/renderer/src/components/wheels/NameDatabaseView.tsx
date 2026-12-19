@@ -21,7 +21,7 @@ import {
 } from '../../../../shared/wheels/turkishNames'
 import { CustomNameList, normalizeTurkish } from '../../../../shared/wheels/customLists'
 import { ConfirmModal } from '../common/ConfirmModal'
-import { useTranslation } from '../../i18n/i18nStore'
+import { useTranslation, tt } from '../../i18n/i18nStore'
 
 export interface DatabaseRecord {
   id: string
@@ -331,7 +331,7 @@ export const NameDatabaseView: React.FC<NameDatabaseViewProps> = ({
     setIsAdding(true)
     const type = newEntryCategory === 'surname' ? 'surname' : 'name'
     const gender = newEntryCategory === 'surname' ? undefined : newEntryCategory
-    const listTitle = type === 'surname' ? 'Özel Soyisimler' : 'Özel İsimler'
+    const listTitle = type === 'surname' ? tt('nameUi.mySurnames') : tt('nameUi.myNames')
 
     const ok = await onAddSingleCustomName(listTitle, newEntryName.trim(), type, gender)
     setIsAdding(false)

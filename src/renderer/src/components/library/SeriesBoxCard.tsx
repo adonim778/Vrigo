@@ -12,13 +12,14 @@ export interface SeriesBoxCardProps {
   onRename: (folder: LibraryFolder) => void
   onDissolve: (folder: LibraryFolder) => void
   onDropBook?: (projectPath: string, folderId: string) => void
+  width?: number
 }
 
 /**
  * A series on the shelf: the size of a book, showing the covers inside it.
  * Renaming and dissolving live in the drawer that opens below the grid.
  */
-export const SeriesBoxCard: React.FC<SeriesBoxCardProps> = ({ folder, books, isDragTarget = false, onToggleExpand, onDropBook }) => {
+export const SeriesBoxCard: React.FC<SeriesBoxCardProps> = ({ folder, books, isDragTarget = false, onToggleExpand, onDropBook, width = 140 }) => {
   const [dragOverActive, setDragOverActive] = useState(false)
   const isExpanded = Boolean(folder.isExpanded)
   const highlighted = isDragTarget || dragOverActive
@@ -43,16 +44,16 @@ export const SeriesBoxCard: React.FC<SeriesBoxCardProps> = ({ folder, books, isD
   }
 
   return (
-    <div style={{ width: 140, userSelect: 'none' }} onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
+    <div style={{ width, userSelect: 'none' }} onDragOver={handleDragOver} onDragLeave={handleDragLeave} onDrop={handleDrop}>
       <button
         type="button"
         onClick={onToggleExpand}
         aria-expanded={isExpanded}
         title={tt(isExpanded ? 'auto.b913ed8d' : 'auto.87d87c56', undefined, { p0: folder.name, p1: books.length })}
         style={{
-          width: 140,
-          height: 210,
-          padding: 14,
+          width,
+          height: width * 1.5,
+          padding: width / 10,
           boxSizing: 'border-box',
           display: 'grid',
           gridTemplateColumns: preview.length ? '1fr 1fr' : '1fr',
@@ -68,7 +69,7 @@ export const SeriesBoxCard: React.FC<SeriesBoxCardProps> = ({ folder, books, isD
         }}
       >
         {preview.length
-          ? preview.map((b) => <BookCover key={b.path} title={b.title} author={b.author} cover={b.cover} id={b.id} width="50px" height="75px" showText={false} />)
+          ? preview.map((b) => <BookCover key={b.path} title={b.title} author={b.author} cover={b.cover} id={b.id} width={`${Math.round(width * 0.36)}px`} height={`${Math.round(width * 0.54)}px`} showText={false} />)
           : <Folder size={30} strokeWidth={1.4} />}
       </button>
       <div style={{ marginTop: 9, padding: '0 2px' }}>

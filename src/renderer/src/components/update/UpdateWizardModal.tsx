@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { useTranslation } from '../../i18n/i18nStore'
+import { useTranslation, tt } from '../../i18n/i18nStore'
 import {
   ShieldCheck,
   ArrowRight,
@@ -304,7 +304,7 @@ export const UpdateWizardModal: React.FC<UpdateWizardModalProps> = ({
                   onClick={onClose}
                   className="px-4 py-2 text-xs font-medium rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)]"
                 >
-                  Kapat
+                  {tt('common.close')}
                 </button>
                 <button
                   type="button"

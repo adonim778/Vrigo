@@ -81,7 +81,7 @@ export const FacingPagesModal: React.FC<FacingPagesModalProps> = ({ isOpen, onCl
     if (compiledPages.length === 0) {
       compiledPages.push({
         pageNumber: 1,
-        chapterTitle: 'Başlangıç',
+        chapterTitle: tt('pagesUi.opening'),
         isChapterStart: true,
         paragraphs: [tt("auto.e95ff436")]
       })

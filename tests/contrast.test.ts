@@ -59,7 +59,7 @@ function parseBlocks(source: string): Block[] {
 
 const blocks = parseBlocks(css)
 const rootBlock = blocks.find((b) => b.selector === ':root')
-const NEW_THEMES = ['emerald', 'sapphire', 'burgundy', 'amethyst', 'copper', 'moss', 'ivory', 'porcelain', 'rose', 'sage', 'neon', 'terminal', 'noir', 'blueprint', 'dusk', 'kraft', 'bauhaus', 'glacier', 'aero']
+const NEW_THEMES = ['typewriter', 'library', 'candy', 'concrete', 'amber', 'ocean', 'vaporwave', 'newsprint', 'desert', 'lavender', 'emerald', 'sapphire', 'burgundy', 'amethyst', 'copper', 'moss', 'ivory', 'porcelain', 'rose', 'sage', 'neon', 'terminal', 'noir', 'blueprint', 'dusk', 'kraft', 'bauhaus', 'glacier', 'aero']
 const THEME_SELECTORS: Record<string, string> = {
   espresso: ':root',
   ...Object.fromEntries(NEW_THEMES.map((id) => [id, `[data-theme='${id}']`]))

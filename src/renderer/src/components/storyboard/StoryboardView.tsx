@@ -643,7 +643,7 @@ export const StoryboardView: React.FC = () => {
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflow: 'hidden', flex: 1 }}>
                     <button
                       onClick={() => toggleCollapse(chapter.id)}
-                      title={isCollapsed ? 'Expand column' : 'Collapse column'}
+                      title={isCollapsed ? tt('boardUi.expand') : tt('boardUi.collapse')}
                       style={{
                         color: 'var(--text-faint)',
                         backgroundColor: 'transparent',
@@ -685,7 +685,7 @@ export const StoryboardView: React.FC = () => {
                         ) : (
                           <div
                             onDoubleClick={() => startRenamingChapter(chapter)}
-                            title="Double-click to rename"
+                            title={tt('boardUi.rename')}
                             style={{
                               fontSize: '13px',
                               fontWeight: 700,
@@ -731,7 +731,7 @@ export const StoryboardView: React.FC = () => {
                       {chapIdx > 0 && (
                         <button
                           onClick={() => handleMoveChapter(chapter.id, 'left')}
-                          title="Move chapter left"
+                          title={tt('boardUi.moveLeft')}
                           style={{
                             padding: '3px',
                             color: 'var(--text-faint)',
@@ -751,7 +751,7 @@ export const StoryboardView: React.FC = () => {
                       {chapIdx < chapters.length - 1 && (
                         <button
                           onClick={() => handleMoveChapter(chapter.id, 'right')}
-                          title="Move chapter right"
+                          title={tt('boardUi.moveRight')}
                           style={{
                             padding: '3px',
                             color: 'var(--text-faint)',
@@ -770,7 +770,7 @@ export const StoryboardView: React.FC = () => {
                       {/* Add scene quick button */}
                       <button
                         onClick={() => quickCreateScene(chapter.id)}
-                        title="Quick Add Scene"
+                        title={tt('boardUi.quickScene')}
                         style={{
                           padding: '3px 6px',
                           borderRadius: '4px',

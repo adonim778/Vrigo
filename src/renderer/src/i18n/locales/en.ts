@@ -99,7 +99,6 @@ export const en = {
     hr: 'Divider line',
     sceneBreak: 'Scene break ornament',
     spotlight: 'Paragraph spotlight',
-    sheetMode: 'Book page view',
     facingPages: 'Book spread preview',
     typewriterSound: 'Typewriter key sound',
     focusMode: 'Focus mode',

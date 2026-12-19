@@ -21,7 +21,9 @@ import { ContextMenu } from '../common/ContextMenu'
 import { useTranslation, tt } from '../../i18n/i18nStore'
 import { createSampleBook } from '../../services/sampleBook'
 import { showToast } from '../../store/toastStore'
-import { ArrowLeft, FolderOpen } from 'lucide-react'
+import { ArrowLeft, ChevronDown, FolderOpen, LayoutGrid, Grid3x3, List as ListIcon } from 'lucide-react'
+import { BookshelfSwitcher } from './BookshelfSwitcher'
+import { useLayoutStore } from '../../store/layoutStore'
 import { useRecentStore } from '../../store/recentStore'
 import { sortLibrary, moveBook } from '../../../../shared/library/sortLibrary'
 import { useProjectStore } from '../../store/projectStore'
@@ -123,7 +125,20 @@ export const FullLibraryView: React.FC<FullLibraryViewProps> = ({
       setFilterTab(initialFilterTab)
     }
   }, [initialFilterTab])
-  const [viewMode] = useState<LibraryViewMode>('grid')
+  const libraryLayout = useLayoutStore((s) => s.libraryLayout)
+  const setLibraryLayout = useLayoutStore((s) => s.setLibraryLayout)
+  const viewMode: LibraryViewMode = libraryLayout === 'list' ? 'list' : 'grid'
+  const [coverW, coverH] = libraryLayout === 'compact' ? [104, 156] : [140, 210]
+  const [addMenuOpen, setAddMenuOpen] = useState(false)
+  const addMenuRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!addMenuOpen) return
+    const onDown = (e: MouseEvent) => {
+      if (addMenuRef.current && !addMenuRef.current.contains(e.target as Node)) setAddMenuOpen(false)
+    }
+    document.addEventListener('mousedown', onDown)
+    return () => document.removeEventListener('mousedown', onDown)
+  }, [addMenuOpen])
 
   // Menu state (Context Menu & 3-dots menu)
   const [activeMenu, setActiveMenu] = useState<ActiveMenuState | null>(null)
@@ -132,6 +147,7 @@ export const FullLibraryView: React.FC<FullLibraryViewProps> = ({
   // Drag and drop state
   const [draggedBookPath, setDraggedBookPath] = useState<string | null>(null)
   const [dragOverBookPath, setDragOverBookPath] = useState<string | null>(null)
+  const [dragHint, setDragHint] = useState<{ zone: 'folder' | 'move'; after: boolean }>({ zone: 'folder', after: false })
   const [dragOverFolderId, setDragOverFolderId] = useState<string | null>(null)
 
   // Modal states
@@ -605,6 +621,12 @@ export const FullLibraryView: React.FC<FullLibraryViewProps> = ({
   }
 
   // Drag and drop events
+  const dropZone = (e: React.DragEvent): 'folder' | 'move' => {
+    const r = e.currentTarget.getBoundingClientRect()
+    const x = r.width ? (e.clientX - r.left) / r.width : 0.5
+    return x > 0.28 && x < 0.72 ? 'folder' : 'move'
+  }
+
   const handleBookDragStart = (e: React.DragEvent, book: RecentProject) => {
     e.dataTransfer.setData('text/plain', book.path)
     setDraggedBookPath(book.path)
@@ -615,6 +637,10 @@ export const FullLibraryView: React.FC<FullLibraryViewProps> = ({
     e.stopPropagation()
     if (!draggedBookPath || draggedBookPath === targetBook.path) return
     setDragOverBookPath(targetBook.path)
+    const zone = dropZone(e)
+    const order = sortLibrary(projects, arranged).map((b) => b.path)
+    const after = order.indexOf(draggedBookPath) < order.indexOf(targetBook.path)
+    setDragHint((cur) => (cur.zone === zone && cur.after === after ? cur : { zone, after }))
   }
 
   const handleBookDragLeave = (e: React.DragEvent, targetBook: RecentProject) => {
@@ -624,7 +650,8 @@ export const FullLibraryView: React.FC<FullLibraryViewProps> = ({
     }
   }
 
-  const handleBookDrop = (e: React.DragEvent, targetBook: RecentProject) => {
+  // Dropping one book on another puts both in a new folder and asks for its name.
+  const handleBookDrop = async (e: React.DragEvent, targetBook: RecentProject) => {
     e.preventDefault()
     e.stopPropagation()
     const sourcePath = e.dataTransfer.getData('text/plain') || draggedBookPath
@@ -632,6 +659,15 @@ export const FullLibraryView: React.FC<FullLibraryViewProps> = ({
     setDraggedBookPath(null)
 
     if (!sourcePath || sourcePath === targetBook.path) return
+
+    // The middle of a cover makes a folder; its edges just move the book to that place.
+    if (dropZone(e) === 'folder' && filterTab !== 'archived' && projects.some((b) => b.path === sourcePath)) {
+      const id = await createFolder(t('libUi.newFolderName'), [sourcePath, targetBook.path])
+      await loadRecent()
+      const folder = useRecentStore.getState().folders.find((f) => f.id === id)
+      if (folder) handleStartRenameFolder(folder)
+      return
+    }
 
     // Worked out over the whole shelf, so dragging while searching does not jumble hidden books.
     const paths = sortLibrary(projects, arranged).map((b) => b.path)
@@ -691,6 +727,29 @@ export const FullLibraryView: React.FC<FullLibraryViewProps> = ({
         .lib-empty h2 { margin: 0; font-family: var(--font-display); font-size: 30px; font-weight: 500; letter-spacing: -0.02em; line-height: 1.15; }
         .lib-empty p { margin: 0; font-size: 14.5px; line-height: 1.6; color: var(--text-muted); max-width: 460px; }
         .lib-foot { margin-top: 48px; }
+        .lib-title-switch { display: flex; align-items: center; gap: 10px; max-width: 100%; margin: 0 0 0 -10px; padding: 2px 10px; border: 0; border-radius: 12px; background: transparent; color: inherit; cursor: pointer; text-align: start; transition: background-color .15s ease; }
+        .lib-title-switch:hover, .lib-title-switch[aria-expanded='true'] { background: var(--bg-surface-hover); }
+        .lib-title-switch:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+        .lib-title-switch .lib-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+        .lib-title-switch svg { flex-shrink: 0; color: var(--text-faint); }
+        .lib-views { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--bg-surface); }
+        .lib-views button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px; background: transparent; color: var(--text-faint); cursor: pointer; transition: background-color .15s ease, color .15s ease; }
+        .lib-views button:hover { color: var(--text-main); }
+        .lib-views button[aria-pressed='true'] { background: var(--bg-surface-active); color: var(--text-main); }
+        .lib-split { position: relative; display: flex; gap: 2px; }
+        .lib-split > .lib-primary:first-child { border-start-end-radius: 4px; border-end-end-radius: 4px; }
+        .lib-split .lib-split-more { padding: 0 8px; border-start-start-radius: 4px; border-end-start-radius: 4px; }
+        .lib-menu { position: absolute; top: calc(100% + 8px); inset-inline-end: 0; z-index: 30; min-width: 230px; padding: 6px; border-radius: 12px; background: var(--bg-surface); border: 1px solid var(--border-strong); box-shadow: 0 16px 40px -12px rgba(0,0,0,.5); }
+        .lib-menu button { display: flex; align-items: center; gap: 11px; width: 100%; height: 38px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; color: var(--text-main); font: 500 13px var(--font-sans); text-align: start; cursor: pointer; }
+        .lib-menu button:hover { background: var(--bg-surface-hover); }
+        .lib-book-cover { position: relative; overflow: hidden; border-radius: 4px 8px 8px 4px; cursor: pointer; box-shadow: 0 6px 16px rgba(0,0,0,.28);
+          transform-origin: 50% 100%; transition: transform .38s cubic-bezier(.2,.9,.25,1.2), box-shadow .3s ease; }
+        .lib-book-cover:hover { transform: translateY(-9px) rotate(-2deg); box-shadow: 0 22px 30px -8px rgba(0,0,0,.5); }
+        .lib-book-cover[data-over='true'] { transform: scale(.95); box-shadow: 0 0 0 3px var(--bg-canvas), 0 0 0 5px var(--text-main); }
+        .lib-drop-bar { position: absolute; top: 0; width: 4px; border-radius: 4px; background: var(--accent); z-index: 7; pointer-events: none; }
+        .lib-drop-hint { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 10px;
+          background: rgba(0,0,0,.62); color: #fff; font: 600 12px var(--font-sans); text-align: center; pointer-events: none; }
+        @media (prefers-reduced-motion: reduce) { .lib-book-cover, .lib-book-cover:hover { transition: none; transform: none; } }
         @media (max-width: 720px) { .lib-search { width: 100%; } .lib-actions { width: 100%; flex-wrap: wrap; } }
       `}</style>
       <header className="lib-head">
@@ -704,7 +763,7 @@ export const FullLibraryView: React.FC<FullLibraryViewProps> = ({
           </div>
         ) : (
           <div style={{ minWidth: 0 }}>
-            <h1 className="lib-title">{tt("auto.fc6e1cef")}</h1>
+            <BookshelfSwitcher asTitle />
             {lastBook && (
               <button type="button" className="lib-link" data-testid="library-continue" onClick={() => void handleResumeBook(lastBook)}>
                 <span className="lib-link-text">{t('libUi.continue', { title: lastBook.title })}</span>
@@ -720,18 +779,44 @@ export const FullLibraryView: React.FC<FullLibraryViewProps> = ({
               <Search size={15} />
               <input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder={tt("auto.72f9346d")} aria-label={tt("auto.72f9346d")} />
             </label>
-            <button type="button" className="lib-icon-btn" onClick={handleCreateNewFolder} title={tt("auto.e0139edd")} aria-label={tt("auto.e0139edd")}>
-              <FolderPlus size={18} strokeWidth={1.8} />
-            </button>
-            {onOpenExisting && (
-              <button type="button" className="lib-icon-btn" onClick={onOpenExisting} title={tt("auto.13e10b21")} aria-label={tt("auto.13e10b21")}>
-                <FolderOpen size={18} strokeWidth={1.8} />
+            <div className="lib-views" role="group" aria-label={t('libUi.viewLabel')}>
+              {([['grid', LayoutGrid], ['compact', Grid3x3], ['list', ListIcon]] as const).map(([id, Icon]) => (
+                <button
+                  key={id}
+                  type="button"
+                  data-testid={`library-view-${id}`}
+                  aria-pressed={libraryLayout === id}
+                  title={t(`libUi.view.${id}`)}
+                  aria-label={t(`libUi.view.${id}`)}
+                  onClick={() => setLibraryLayout(id)}
+                >
+                  <Icon size={16} strokeWidth={1.8} />
+                </button>
+              ))}
+            </div>
+            <div className="lib-split" ref={addMenuRef}>
+              <button type="button" className="lib-primary" data-tour="lib-new-book" onClick={onCreateBook}>
+                <Plus size={16} />
+                {tt("auto.def5f62a")}
               </button>
-            )}
-            <button type="button" className="lib-primary" data-tour="lib-new-book" onClick={onCreateBook}>
-              <Plus size={16} />
-              {tt("auto.def5f62a")}
-            </button>
+              <button type="button" className="lib-primary lib-split-more" data-testid="library-add-more" aria-haspopup="menu" aria-expanded={addMenuOpen} aria-label={t('navUi.more')} onClick={() => setAddMenuOpen((o) => !o)}>
+                <ChevronDown size={16} />
+              </button>
+              {addMenuOpen && (
+                <div className="lib-menu" role="menu">
+                  <button type="button" role="menuitem" data-testid="library-new-folder" onClick={() => { setAddMenuOpen(false); handleCreateNewFolder() }}>
+                    <FolderPlus size={17} strokeWidth={1.8} />
+                    {tt("auto.e0139edd")}
+                  </button>
+                  {onOpenExisting && (
+                    <button type="button" role="menuitem" onClick={() => { setAddMenuOpen(false); onOpenExisting() }}>
+                      <FolderOpen size={17} strokeWidth={1.8} />
+                      {tt("auto.13e10b21")}
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </header>
@@ -772,8 +857,8 @@ export const FullLibraryView: React.FC<FullLibraryViewProps> = ({
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
-              gap: '40px 28px',
+              gridTemplateColumns: `repeat(auto-fill, minmax(${coverW}px, 1fr))`,
+              gap: libraryLayout === 'compact' ? '30px 20px' : '40px 28px',
               justifyItems: 'start',
               width: '100%',
               boxSizing: 'border-box'
@@ -785,13 +870,14 @@ export const FullLibraryView: React.FC<FullLibraryViewProps> = ({
                   <div
                     key={`folder-${item.folder.id}`}
                     style={{
-                      width: '140px',
+                      width: coverW,
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center'
                     }}
                   >
                     <SeriesBoxCard
+                      width={coverW}
                       folder={item.folder}
                       books={item.books}
                       isDragTarget={dragOverFolderId === item.folder.id}
@@ -817,52 +903,44 @@ export const FullLibraryView: React.FC<FullLibraryViewProps> = ({
                   onDragLeave={(e) => handleBookDragLeave(e, book)}
                   onDrop={(e) => handleBookDrop(e, book)}
                   onDragEnd={handleBookDragEnd}
+                  className="lib-shelf-item"
                   onContextMenu={(e) => handleOpenBookMenu(e, book)}
                   style={{
                     display: 'flex',
                     flexDirection: 'column',
-                    width: '140px',
+                    width: coverW,
                     opacity: isDragging ? 0.45 : 1,
-                    transform: isOver ? 'scale(1.03)' : 'none',
                     transition: 'transform 0.15s ease, opacity 0.15s ease',
                     userSelect: 'none',
                     position: 'relative',
 
                   }}
                 >
-                  {/* Book Cover Container: Large 140px x 210px */}
+                  {isOver && dragHint.zone === 'move' && (
+                    <div
+                      className="lib-drop-bar"
+                      style={{ height: coverH, [dragHint.after ? 'insetInlineEnd' : 'insetInlineStart']: -9 }}
+                    />
+                  )}
                   <div
+                    className="lib-book-cover"
+                    data-over={isOver && dragHint.zone === 'folder'}
                     onClick={() => handleOpenBook(book)}
-                    style={{
-                      width: '140px',
-                      height: '210px',
-                      borderRadius: '4px 8px 8px 4px',
-                      boxShadow: isOver
-                        ? '0 0 0 2px var(--accent, var(--accent)), 0 16px 32px rgba(0,0,0,0.6)'
-                        : '0 8px 24px rgba(0, 0, 0, 0.45)',
-                      transition: 'box-shadow 0.25s ease',
-                      cursor: 'pointer',
-                      position: 'relative',
-                      overflow: 'hidden'
-                    }}
-                    onMouseEnter={(e) => {
-                      if (!draggedBookPath) {
-                        e.currentTarget.style.boxShadow = '0 8px 18px rgba(0, 0, 0, 0.4), 0 0 14px rgba(var(--accent-rgb), 0.22)'
-                      }
-                    }}
-                    onMouseLeave={(e) => {
-                      if (!draggedBookPath && !isOver) {
-                        e.currentTarget.style.boxShadow = '0 8px 24px rgba(0, 0, 0, 0.45)'
-                      }
-                    }}
+                    style={{ width: coverW, height: coverH }}
                   >
+                    {isOver && dragHint.zone === 'folder' && (
+                      <div className="lib-drop-hint">
+                        <FolderPlus size={26} strokeWidth={1.6} />
+                        {t('libUi.dropToFolder')}
+                      </div>
+                    )}
                     <BookCover
                       title={book.title}
                       author={book.author}
                       cover={book.cover}
                       id={book.id}
-                      width="140px"
-                      height="210px"
+                      width={`${coverW}px`}
+                      height={`${coverH}px`}
                     />
 
                     {/* Lock Badge if password protected */}
@@ -1164,8 +1242,6 @@ export const FullLibraryView: React.FC<FullLibraryViewProps> = ({
                               cursor: 'pointer',
                               position: 'relative'
                             }}
-                            onMouseEnter={(e) => (e.currentTarget.style.filter = 'drop-shadow(0 4px 14px rgba(0,0,0,.3)) drop-shadow(0 0 9px rgba(var(--accent-rgb),.18))')}
-                            onMouseLeave={(e) => (e.currentTarget.style.filter = 'none')}
                           >
                             <BookCover
                               title={b.title}

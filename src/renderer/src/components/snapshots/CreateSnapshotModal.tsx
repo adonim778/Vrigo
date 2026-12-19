@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { X, Camera, ShieldCheck } from 'lucide-react'
-import { useTranslation } from '../../i18n/i18nStore'
+import { useTranslation, tt } from '../../i18n/i18nStore'
 
 interface CreateSnapshotModalProps {
   isOpen: boolean
@@ -88,10 +88,10 @@ export const CreateSnapshotModal: React.FC<CreateSnapshotModalProps> = ({
             </div>
             <div>
               <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-main)', margin: 0 }}>
-                Create Snapshot
+                {tt('snapshotsView.createTitle')}
               </h3>
               <p style={{ fontSize: '12px', color: 'var(--text-muted)', margin: 0 }}>
-                Preserve an immutable milestone of your manuscript.
+                {tt('snapshotsView.createSubtitle')}
               </p>
             </div>
           </div>
@@ -160,7 +160,7 @@ export const CreateSnapshotModal: React.FC<CreateSnapshotModalProps> = ({
           >
             <ShieldCheck size={16} color="var(--accent)" style={{ marginTop: '2px', flexShrink: 0 }} />
             <div style={{ fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-              Snapshots are stored permanently as read-only copies. Future edits or deletions to scenes will not affect this snapshot.
+              {tt('snapshotsView.createNote')}
             </div>
           </div>
 

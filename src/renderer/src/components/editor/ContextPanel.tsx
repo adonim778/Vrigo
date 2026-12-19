@@ -2,7 +2,7 @@ import React, { useState, useRef, useCallback } from 'react'
 import { Scene, SceneStatus, calculateWordCount, Character, Location } from '../../types'
 import { useProjectStore } from '../../store/projectStore'
 import { useUiStore } from '../../store/uiStore'
-import { useTranslation } from '../../i18n/i18nStore'
+import { useTranslation, tt } from '../../i18n/i18nStore'
 import { X, FileText, Info, Clock, Users, MapPin, Plus, Tag, Palette, History, GripVertical, Sparkles } from 'lucide-react'
 import { CharacterModal } from '../story/CharacterModal'
 import { LocationModal } from '../story/LocationModal'
@@ -628,12 +628,12 @@ export const ContextPanel: React.FC<ContextPanelProps> = ({ scene }) => {
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
               {[
                 { label: t('common.none', 'Hiçbiri'), val: '' },
-                { label: 'Kırmızı', val: '#ef4444' },
-                { label: 'Kehribar', val: '#f59e0b' },
-                { label: 'Yeşil', val: '#10b981' },
-                { label: 'Mavi', val: '#3b82f6' },
-                { label: 'Mor', val: '#8b5cf6' },
-                { label: 'Gül', val: '#ec4899' }
+                { label: tt('sceneColor.red'), val: '#ef4444' },
+                { label: tt('sceneColor.amber'), val: '#f59e0b' },
+                { label: tt('sceneColor.green'), val: '#10b981' },
+                { label: tt('sceneColor.blue'), val: '#3b82f6' },
+                { label: tt('sceneColor.purple'), val: '#8b5cf6' },
+                { label: tt('sceneColor.rose'), val: '#ec4899' }
               ].map((c) => {
                 const isSelected = (scene.color || '') === c.val
                 return (

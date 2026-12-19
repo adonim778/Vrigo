@@ -562,7 +562,7 @@ export const CharactersView: React.FC = () => {
                       e.target.value.split(',').map((s) => s.trim()).filter(Boolean)
                     )
                   }
-                  placeholder="Virgülle ayırarak yazın (ör. Gölge, Yargıç)"
+                  placeholder={tt('charUi.aliasesHint')}
                   style={{
                     width: '100%',
                     padding: '7px 10px',
@@ -589,7 +589,7 @@ export const CharactersView: React.FC = () => {
                       e.target.value.split(',').map((s) => s.trim()).filter(Boolean)
                     )
                   }
-                  placeholder="Etiketler (ör. Soylu, Casus, Büyücü)"
+                  placeholder={tt('charUi.tagsHint')}
                   style={{
                     width: '100%',
                     padding: '7px 10px',
@@ -630,7 +630,7 @@ export const CharactersView: React.FC = () => {
                     type="text"
                     value={activeChar.age || ''}
                     onChange={(e) => handleFieldChange('age', e.target.value)}
-                    placeholder="ör. 28"
+                    placeholder={tt('charUi.exAge')}
                     style={{
                       width: '100%',
                       padding: '6px 9px',
@@ -652,7 +652,7 @@ export const CharactersView: React.FC = () => {
                     type="text"
                     value={activeChar.height || ''}
                     onChange={(e) => handleFieldChange('height', e.target.value)}
-                    placeholder="ör. 182 cm"
+                    placeholder={tt('charUi.exHeight')}
                     style={{
                       width: '100%',
                       padding: '6px 9px',
@@ -674,7 +674,7 @@ export const CharactersView: React.FC = () => {
                     type="text"
                     value={activeChar.weight || ''}
                     onChange={(e) => handleFieldChange('weight', e.target.value)}
-                    placeholder="ör. 76 kg"
+                    placeholder={tt('charUi.exWeight')}
                     style={{
                       width: '100%',
                       padding: '6px 9px',
@@ -696,7 +696,7 @@ export const CharactersView: React.FC = () => {
                     type="text"
                     value={activeChar.hairColor || ''}
                     onChange={(e) => handleFieldChange('hairColor', e.target.value)}
-                    placeholder="ör. Koyu Kahve"
+                    placeholder={tt('charUi.exHair')}
                     style={{
                       width: '100%',
                       padding: '6px 9px',
@@ -718,7 +718,7 @@ export const CharactersView: React.FC = () => {
                     type="text"
                     value={activeChar.eyeColor || ''}
                     onChange={(e) => handleFieldChange('eyeColor', e.target.value)}
-                    placeholder="ör. Ela"
+                    placeholder={tt('charUi.exEyes')}
                     style={{
                       width: '100%',
                       padding: '6px 9px',
@@ -740,7 +740,7 @@ export const CharactersView: React.FC = () => {
                     type="text"
                     value={activeChar.skinColor || ''}
                     onChange={(e) => handleFieldChange('skinColor', e.target.value)}
-                    placeholder="ör. Buğday"
+                    placeholder={tt('charUi.exSkin')}
                     style={{
                       width: '100%',
                       padding: '6px 9px',
@@ -804,7 +804,7 @@ export const CharactersView: React.FC = () => {
                 ))}
                 {(!activeChar.personalityTraits || activeChar.personalityTraits.length === 0) && (
                   <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                    Henüz kişilik özelliği eklenmedi.
+                    {tt('charUi.noTraits')}
                   </span>
                 )}
               </div>
@@ -821,7 +821,7 @@ export const CharactersView: React.FC = () => {
                       handleAddTrait()
                     }
                   }}
-                  placeholder="Yeni kişilik özelliği (ör. Sevimli, Şeytani, Pasaklı, Sinsi, Züppe)..."
+                  placeholder={tt('charUi.newTrait')}
                   style={{
                     flex: 1,
                     padding: '6px 10px',
@@ -853,8 +853,8 @@ export const CharactersView: React.FC = () => {
 
               {/* Quick suggestion badges */}
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px', alignItems: 'center' }}>
-                <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginRight: '2px' }}>Önerilenler:</span>
-                {['Sevimli', 'Şeytani', 'Pasaklı', 'Sinsi', 'Züppe', 'Cesur', 'Gizemli', 'Sadık', 'Zeki', 'İnatçı', 'İdealist'].map(
+                <span style={{ fontSize: '11px', color: 'var(--text-muted)', marginRight: '2px' }}>{tt('charUi.suggestions')}</span>
+                {tt('charUi.traitList').split(',').map(
                   (qTrait) => (
                     <button
                       key={qTrait}
@@ -915,7 +915,7 @@ export const CharactersView: React.FC = () => {
                   }}
                 >
                   <Plus size={13} />
-                  <span>Özellik ekle</span>
+                  <span>{tt('charUi.addTrait')}</span>
                 </button>
               </div>
 
@@ -934,7 +934,7 @@ export const CharactersView: React.FC = () => {
                       type="text"
                       value={field.name}
                       onChange={(e) => handleUpdateCustomField(field.id, e.target.value, field.value)}
-                      placeholder="Alan Adı (ör. Ayakkabı No, Büyü Gücü)"
+                      placeholder={tt('charUi.fieldName')}
                       style={{
                         padding: '6px 10px',
                         borderRadius: '5px',
@@ -949,7 +949,7 @@ export const CharactersView: React.FC = () => {
                       type="text"
                       value={field.value}
                       onChange={(e) => handleUpdateCustomField(field.id, field.name, e.target.value)}
-                      placeholder="Değeri (ör. 43, Telepati, Klasik Gotik)"
+                      placeholder={tt('charUi.fieldValue')}
                       style={{
                         padding: '6px 10px',
                         borderRadius: '5px',
@@ -963,7 +963,7 @@ export const CharactersView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleDeleteCustomField(field.id)}
-                      title="Özelliği Sil"
+                      title={tt('charUi.removeTrait')}
                       style={{
                         height: '30px',
                         width: '32px',
@@ -983,7 +983,7 @@ export const CharactersView: React.FC = () => {
                 ))}
                 {(!activeChar.customFields || activeChar.customFields.length === 0) && (
                   <div style={{ fontSize: '12px', color: 'var(--text-muted)', fontStyle: 'italic', padding: '4px 0' }}>
-                    Henüz özel nitelik eklenmedi. &quot;+ Özellik Ekle&quot; butonuna basarak &quot;Giyim Tarzı&quot;, &quot;Büyü Gücü&quot; gibi istediğiniz alanları tanımlayabilirsiniz.
+                    {tt('charUi.noFields')}
                   </div>
                 )}
               </div>

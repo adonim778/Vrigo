@@ -1,99 +1,100 @@
+/**
+ * What used to be a second bar above the editor. These two pieces now sit inside the editor's
+ * own toolbar row, so there is a single bar on screen.
+ */
+
 import { useAiEnabled } from '../../hooks/useAiEnabled'
 import React from 'react'
-import { ChevronLeft, PanelRight } from 'lucide-react'
+import { ChevronUp, PanelRight } from 'lucide-react'
 import { useProjectStore } from '../../store/projectStore'
 import { useUiStore } from '../../store/uiStore'
+import { useLayoutStore } from '../../store/layoutStore'
 import { useTranslation } from '../../i18n/i18nStore'
 import { AiWarningsPopover } from '../ai/AiWarningsPopover'
 import { useAiWarnings } from '../../hooks/useAiWarnings'
 
 const CSS = `
-.hdr { height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 12px 0 20px; flex-shrink: 0;
-  background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle); user-select: none; position: relative; z-index: 40; }
-.hdr-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; min-width: 32px; padding: 0 8px;
-  border: 0; border-radius: 8px; background: transparent; color: var(--text-muted); cursor: pointer;
-  font: 500 13px var(--font-sans); transition: background-color .15s ease, color .15s ease; }
+.hdr-ghost { display: inline-flex; align-items: center; justify-content: center; height: 30px; min-width: 30px; padding: 0 6px; flex-shrink: 0;
+  border: 0; border-radius: var(--ui-radius, 8px); background: transparent; color: var(--text-muted); cursor: pointer;
+  transition: background-color .15s ease, color .15s ease; }
 .hdr-ghost:hover, .hdr-ghost[aria-pressed='true'] { background: var(--bg-surface-hover); color: var(--text-main); }
 .hdr-ghost:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.hdr-where { display: flex; align-items: center; gap: 8px; min-width: 0; font: 500 13px var(--font-sans); color: var(--text-muted); }
+.header-brand-button { color: var(--text-muted); }
+.hdr-where { display: flex; align-items: center; gap: 7px; min-width: 0; font: 500 12.5px var(--font-sans); color: var(--text-faint); }
 .hdr-where span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.hdr-where .hdr-here { color: var(--text-main); }
-.hdr-where i { font-style: normal; color: var(--text-faint); }
-.hdr-right { display: flex; align-items: center; gap: 2px; flex: 1 1 0; justify-content: flex-end; min-width: 0; }
-@media (max-width: 900px) { .hdr { gap: 6px; } }
-@media (max-width: 640px) { .hdr { padding: 0 8px; } }
+.hdr-where .hdr-here { color: var(--text-muted); }
+.hdr-where i { font-style: normal; }
+@media (max-width: 900px) { .hdr-where span:first-child, .hdr-where i { display: none; } }
+@media (max-width: 640px) { .hdr-where { display: none; } }
 `
 
-/** Says where the writer is in the manuscript; navigation itself lives in the sidebar. */
-export const Header: React.FC = () => {
+/** Chapter / scene, shown at the start of the editor bar. */
+export const EditorBarStart: React.FC = () => {
   const project = useProjectStore((s) => s.project)
   const activeChapterId = useProjectStore((s) => s.activeChapterId)
   const activeSceneId = useProjectStore((s) => s.activeSceneId)
-  const activeSection = useProjectStore((s) => s.activeSection)
-  const closeProject = useProjectStore((s) => s.closeProject)
-  const { isContextPanelOpen, toggleContextPanel, isSidebarCollapsed } = useUiStore()
+  const chapter = activeChapterId ? project?.chapters.find((c) => c.id === activeChapterId) : null
+  const scene = activeChapterId && activeSceneId ? project?.scenes[activeChapterId]?.find((s) => s.id === activeSceneId) : null
+  if (!chapter) return null
+  return (
+    <div className="hdr-where">
+      <style>{CSS}</style>
+      <span>{chapter.title}</span>
+      {scene && (
+        <>
+          <i aria-hidden="true">/</i>
+          <span className="hdr-here">{scene.title}</span>
+        </>
+      )}
+    </div>
+  )
+}
+
+/** Warnings, scene details and "hide this bar", shown at the end of the editor bar. */
+export const EditorBarEnd: React.FC = () => {
+  const project = useProjectStore((s) => s.project)
+  const activeChapterId = useProjectStore((s) => s.activeChapterId)
+  const activeSceneId = useProjectStore((s) => s.activeSceneId)
+  const { isContextPanelOpen, toggleContextPanel } = useUiStore()
+  const setToolbarHeight = useLayoutStore((s) => s.setToolbarHeight)
   const { t } = useTranslation()
   const aiOn = useAiEnabled()
 
-  const chapter = activeChapterId ? project?.chapters.find((c) => c.id === activeChapterId) : null
-  const currentScene =
+  const scene =
     activeChapterId && activeSceneId ? project?.scenes[activeChapterId]?.find((s) => s.id === activeSceneId) : null
-
   const { warnings, dismissWarning, dismissAllWarnings } = useAiWarnings(
-    currentScene?.id,
-    currentScene?.title,
-    currentScene?.body,
+    scene?.id,
+    scene?.title,
+    scene?.body,
     project?.characters || [],
     project?.path
   )
 
-  const back = t('header.backToLibrary', 'Kitaplığa dön')
-
   return (
-    <header className="hdr">
+    <>
       <style>{CSS}</style>
-
-      {isSidebarCollapsed && (
-        <button type="button" className="hdr-ghost header-brand-button" onClick={closeProject} title={back} aria-label={back}>
-          <ChevronLeft size={17} className="rtl-flip" />
-        </button>
+      {aiOn && (
+        <AiWarningsPopover
+          warnings={warnings}
+          onDismissWarning={dismissWarning}
+          onDismissAllWarnings={dismissAllWarnings}
+          currentSceneText={scene?.body || ''}
+        />
       )}
-
-      {activeSection === 'manuscript' && chapter && (
-        <div className="hdr-where">
-          <span>{chapter.title}</span>
-          {currentScene && (
-            <>
-              <i aria-hidden="true">/</i>
-              <span className="hdr-here">{currentScene.title}</span>
-            </>
-          )}
-        </div>
-      )}
-
-      <div className="hdr-right">
-        {aiOn && (
-          <AiWarningsPopover
-            warnings={warnings}
-            onDismissWarning={dismissWarning}
-            onDismissAllWarnings={dismissAllWarnings}
-            currentSceneText={currentScene?.body || ''}
-          />
-        )}
-        {currentScene && (
-          <button
-            type="button"
-            data-tour="btn-context-panel"
-            className="hdr-ghost"
-            aria-pressed={isContextPanelOpen}
-            onClick={toggleContextPanel}
-            title={t('header.detailsTitle', 'Sahne ayrıntıları (Alt+S)')}
-            aria-label={t('header.detailsTitle', 'Sahne ayrıntıları (Alt+S)')}
-          >
-            <PanelRight size={16} />
-          </button>
-        )}
-      </div>
-    </header>
+      <button
+        type="button"
+        data-tour="btn-context-panel"
+        className="hdr-ghost"
+        aria-pressed={isContextPanelOpen}
+        onClick={toggleContextPanel}
+        title={t('header.detailsTitle', 'Sahne ayrıntıları (Alt+S)')}
+        aria-label={t('header.detailsTitle', 'Sahne ayrıntıları (Alt+S)')}
+      >
+        <PanelRight size={16} />
+      </button>
+      <button type="button" className="hdr-ghost header-brand-button" data-testid="toolbar-hide" onClick={() => setToolbarHeight(0)} title={t('layoutUi.hideToolbar')} aria-label={t('layoutUi.hideToolbar')}>
+        <ChevronUp size={16} />
+      </button>
+    </>
   )
 }

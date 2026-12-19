@@ -311,7 +311,7 @@ export const CharacterExtractionModal: React.FC<CharacterExtractionModalProps> =
             </label>
             <input
               type="text"
-              placeholder="ör. Başkomiser / Dost"
+              placeholder={tt('extractUi.exRole')}
               value={role}
               onChange={(e) => setRole(e.target.value)}
               style={{ width: '100%', padding: '6px 9px', fontSize: '12px', borderRadius: '4px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)' }}
@@ -324,7 +324,7 @@ export const CharacterExtractionModal: React.FC<CharacterExtractionModalProps> =
             </label>
             <input
               type="text"
-              placeholder="ör. Cerrah"
+              placeholder={tt('extractUi.exJob')}
               value={occupation}
               onChange={(e) => setOccupation(e.target.value)}
               style={{ width: '100%', padding: '6px 9px', fontSize: '12px', borderRadius: '4px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)' }}
@@ -335,64 +335,64 @@ export const CharacterExtractionModal: React.FC<CharacterExtractionModalProps> =
         {/* Physical Traits Grid */}
         <div style={{ padding: '12px', borderRadius: '6px', backgroundColor: 'var(--bg-canvas)', border: '1px solid var(--border-subtle)' }}>
           <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'none', marginBottom: '8px' }}>
-            Fiziksel Özellikler
+            {tt('extractUi.physical')}
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
             <div>
-              <label style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>Yaş</label>
+              <label style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>{tt('extractUi.age')}</label>
               <input
                 type="text"
-                placeholder="ör. 32"
+                placeholder={tt('charUi.exAge')}
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
                 style={{ width: '100%', padding: '5px 8px', fontSize: '11.5px', borderRadius: '4px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)' }}
               />
             </div>
             <div>
-              <label style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>Boy</label>
+              <label style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>{tt('extractUi.height')}</label>
               <input
                 type="text"
-                placeholder="ör. 180 cm"
+                placeholder={tt('charUi.exHeight')}
                 value={height}
                 onChange={(e) => setHeight(e.target.value)}
                 style={{ width: '100%', padding: '5px 8px', fontSize: '11.5px', borderRadius: '4px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)' }}
               />
             </div>
             <div>
-              <label style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>Kilo</label>
+              <label style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>{tt('extractUi.weight')}</label>
               <input
                 type="text"
-                placeholder="ör. 75 kg"
+                placeholder={tt('charUi.exWeight')}
                 value={weight}
                 onChange={(e) => setWeight(e.target.value)}
                 style={{ width: '100%', padding: '5px 8px', fontSize: '11.5px', borderRadius: '4px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)' }}
               />
             </div>
             <div>
-              <label style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>Saç Rengi</label>
+              <label style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>{tt('extractUi.hair')}</label>
               <input
                 type="text"
-                placeholder="ör. Kumral"
+                placeholder={tt('extractUi.exHairShort')}
                 value={hairColor}
                 onChange={(e) => setHairColor(e.target.value)}
                 style={{ width: '100%', padding: '5px 8px', fontSize: '11.5px', borderRadius: '4px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)' }}
               />
             </div>
             <div>
-              <label style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>Göz Rengi</label>
+              <label style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>{tt('extractUi.eyes')}</label>
               <input
                 type="text"
-                placeholder="ör. Ela"
+                placeholder={tt('charUi.exEyes')}
                 value={eyeColor}
                 onChange={(e) => setEyeColor(e.target.value)}
                 style={{ width: '100%', padding: '5px 8px', fontSize: '11.5px', borderRadius: '4px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)' }}
               />
             </div>
             <div>
-              <label style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>Ten Rengi</label>
+              <label style={{ fontSize: '10.5px', color: 'var(--text-muted)', display: 'block', marginBottom: '3px' }}>{tt('extractUi.skin')}</label>
               <input
                 type="text"
-                placeholder="ör. Buğday"
+                placeholder={tt('charUi.exSkin')}
                 value={skinColor}
                 onChange={(e) => setSkinColor(e.target.value)}
                 style={{ width: '100%', padding: '5px 8px', fontSize: '11.5px', borderRadius: '4px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)' }}
@@ -405,11 +405,11 @@ export const CharacterExtractionModal: React.FC<CharacterExtractionModalProps> =
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
           <div>
             <label style={{ fontSize: '11px', fontWeight: 600, color: 'var(--text-main)', display: 'block', marginBottom: '4px' }}>
-              Kişilik Özellikleri (Virgülle ayırın)
+              {tt('extractUi.traitsLabel')}
             </label>
             <input
               type="text"
-              placeholder="ör. Sevimli, Cesur, Sinsi"
+              placeholder={tt('extractUi.exTraits')}
               value={personalityTraitsText}
               onChange={(e) => setPersonalityTraitsText(e.target.value)}
               style={{ width: '100%', padding: '6px 9px', fontSize: '12px', borderRadius: '4px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)' }}
@@ -422,7 +422,7 @@ export const CharacterExtractionModal: React.FC<CharacterExtractionModalProps> =
             </label>
             <input
               type="text"
-              placeholder="ör. Gölge, Efendi"
+              placeholder={tt('extractUi.exAliases')}
               value={aliases}
               onChange={(e) => setAliases(e.target.value)}
               style={{ width: '100%', padding: '6px 9px', fontSize: '12px', borderRadius: '4px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)' }}
@@ -437,7 +437,7 @@ export const CharacterExtractionModal: React.FC<CharacterExtractionModalProps> =
           </label>
           <input
             type="text"
-            placeholder="Metinde geçen görünüş detayları..."
+            placeholder={tt('extractUi.appearanceHint')}
             value={appearance}
             onChange={(e) => setAppearance(e.target.value)}
             style={{ width: '100%', padding: '6px 9px', fontSize: '12px', borderRadius: '4px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)' }}
@@ -452,7 +452,7 @@ export const CharacterExtractionModal: React.FC<CharacterExtractionModalProps> =
             rows={2}
             value={lore}
             onChange={(e) => setLore(e.target.value)}
-            placeholder="Karakter hakkında geçmiş ve mitolojik detaylar..."
+            placeholder={tt('extractUi.loreHint')}
             style={{ width: '100%', padding: '6px 9px', fontSize: '12px', borderRadius: '4px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)', resize: 'vertical' }}
           />
         </div>
@@ -465,7 +465,7 @@ export const CharacterExtractionModal: React.FC<CharacterExtractionModalProps> =
             rows={2}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Karakter hakkında metinden çıkarılan gerçekler özeti..."
+            placeholder={tt('extractUi.factsHint')}
             style={{ width: '100%', padding: '6px 9px', fontSize: '12px', borderRadius: '4px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-main)', resize: 'vertical' }}
           />
         </div>

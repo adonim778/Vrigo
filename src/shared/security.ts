@@ -1,6 +1,6 @@
 /**
- * Security and password hashing utilities for book encryption.
- * Uses Web Crypto API (SHA-256) compatible with both Node.js and Browser environments.
+ * Password check for a locked book. This is a lock in the interface (and against AI connections),
+ * not encryption: the book's files stay readable on disk. SHA-256 through the Web Crypto API.
  */
 
 export async function hashPassword(password: string): Promise<string> {

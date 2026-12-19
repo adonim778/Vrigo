@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useTranslation } from '../../i18n/i18nStore'
+import { useTranslation, tt } from '../../i18n/i18nStore'
 import { Snapshot, SnapshotIndexItem, calculateWordCount } from '../../types'
 import { X, BookOpen, Clock, ArrowLeftRight } from 'lucide-react'
 
@@ -91,10 +91,10 @@ export const SnapshotPreviewModal: React.FC<SnapshotPreviewModalProps> = ({
             </div>
             <div>
               <h2 style={{ fontSize: '16px', fontWeight: 700, color: 'var(--text-main)', margin: 0 }}>
-                {indexItem.label || `Snapshot ${new Date(indexItem.createdAt).toLocaleString()}`}
+                {indexItem.label || tt('snapshotsView.defaultName', undefined, { date: new Date(indexItem.createdAt).toLocaleString(tt("auto.27b977bb")) })}
               </h2>
               <div style={{ fontSize: '11.5px', color: 'var(--text-muted)', marginTop: '2px' }}>
-                Recorded {new Date(indexItem.createdAt).toLocaleString()} • {indexItem.wordCount.toLocaleString()} words • {indexItem.chapterCount} chapters • {indexItem.sceneCount} scenes
+                {tt('snapshotsView.recorded', undefined, { date: new Date(indexItem.createdAt).toLocaleString(tt("auto.27b977bb")), words: indexItem.wordCount.toLocaleString(), chapters: indexItem.chapterCount, scenes: indexItem.sceneCount })}
               </div>
             </div>
           </div>
@@ -163,7 +163,7 @@ export const SnapshotPreviewModal: React.FC<SnapshotPreviewModalProps> = ({
                 paddingLeft: '4px'
               }}
             >
-              Snapshot Manuscript
+              {tt('snapshotsView.manuscript')}
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -232,7 +232,7 @@ export const SnapshotPreviewModal: React.FC<SnapshotPreviewModalProps> = ({
                       })}
                       {chScenes.length === 0 && (
                         <div style={{ fontSize: '11px', color: 'var(--text-faint)', fontStyle: 'italic', padding: '2px 8px' }}>
-                          No scenes
+                          {tt('snapshotsView.noScenes')}
                         </div>
                       )}
                     </div>
@@ -264,9 +264,9 @@ export const SnapshotPreviewModal: React.FC<SnapshotPreviewModalProps> = ({
                     {currentScene.title}
                   </h1>
                   <div style={{ display: 'flex', gap: '16px', fontSize: '12px', color: 'var(--text-muted)' }}>
-                    <span>{calculateWordCount(currentScene.body || '')} words</span>
-                    <span>Status: {currentScene.status}</span>
-                    {currentScene.synopsis && <span>Synopsis: {currentScene.synopsis}</span>}
+                    <span>{tt('chapterUi.words', undefined, { count: calculateWordCount(currentScene.body || '') })}</span>
+                    <span>{tt('snapshotsView.status', undefined, { status: tt(`status.${currentScene.status}`, currentScene.status) })}</span>
+                    {currentScene.synopsis && <span>{tt('snapshotsView.synopsis', undefined, { text: currentScene.synopsis })}</span>}
                   </div>
                 </div>
 
@@ -284,14 +284,14 @@ export const SnapshotPreviewModal: React.FC<SnapshotPreviewModalProps> = ({
                     currentScene.body
                   ) : (
                     <div style={{ fontStyle: 'italic', color: 'var(--text-faint)' }}>
-                      This scene had no written prose at the time of this snapshot.
+                      {tt('snapshotsView.noProse')}
                     </div>
                   )}
                 </div>
               </div>
             ) : (
               <div style={{ color: 'var(--text-muted)', fontSize: '14px', margin: 'auto' }}>
-                Select a scene from the left to view its preserved prose.
+                {tt('snapshotsView.pickScene')}
               </div>
             )}
           </div>

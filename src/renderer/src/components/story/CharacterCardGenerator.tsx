@@ -198,9 +198,9 @@ export const CharacterCardGenerator: React.FC = () => {
         projectId: project.metadata.id,
         name: card.name.trim(),
         aliases: card.aliases || [],
-        description: card.description || `${card.age || ''} yaşında ${card.occupation || ''}. ${card.characteristicTraits || ''}`.trim(),
+        description: card.description || `${tt('charUi.generatedDesc', undefined, { age: card.age || '?', job: card.occupation || '' })} ${card.characteristicTraits || ''}`.trim(),
         role: card.role || 'Supporting',
-        tags: card.tags || ['Karakter Kartı'],
+        tags: card.tags || [tt('charUi.generatedTag')],
         customFields,
         createdAt: card.createdAt || new Date().toISOString(),
         updatedAt: new Date().toISOString()

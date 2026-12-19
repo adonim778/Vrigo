@@ -58,14 +58,17 @@ import React, { useState, useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useThemeStore, type ThemeMode } from '../../store/themeStore'
+import { useLayoutStore } from '../../store/layoutStore'
 import { useTranslation, tt } from '../../i18n/i18nStore'
 import { ShortcutsSettingsTab } from './tabs/ShortcutsSettingsTab'
 import { AiConnectionsSettingsTab } from './tabs/AiConnectionsSettingsTab'
 import { AiModeChooser, useAiMode } from './AiModeChooser'
+import { Personalize, Guide } from './Personalize'
+import { Compass as GuideIcon } from 'lucide-react'
 import { ArrowLeft } from 'lucide-react'
 import { useProjectStore } from '../../store/projectStore'
 
-type SettingsCategory = 'writing' | 'theme' | 'ai' | 'storage' | 'app'
+type SettingsCategory = 'writing' | 'theme' | 'ai' | 'storage' | 'app' | 'guide'
 import {
   SlidersHorizontal,
   Search,
@@ -137,6 +140,8 @@ export const SettingsModal: React.FC = () => {
 
   const settings = rawSettings || FALLBACK_SETTINGS
   const { t, language } = useTranslation()
+  const novelParagraphs = useLayoutStore((s) => s.novelParagraphs)
+  const setNovelParagraphs = useLayoutStore((s) => s.setNovelParagraphs)
   const [showApiKey, setShowApiKey] = useState(false)
   const [localModels, setLocalModels] = useState<AIModelInfo[]>([])
   const [systemFonts, setSystemFonts] = useState<string[]>([])
@@ -312,7 +317,8 @@ export const SettingsModal: React.FC = () => {
     { id: 'theme', icon: <Palette size={17} />, sections: ['theme'] },
     { id: 'ai', icon: <Sparkles size={17} />, sections: ['aimode', 'ai', 'connections'] },
     { id: 'storage', icon: <HardDrive size={17} />, sections: ['storage'] },
-    { id: 'app', icon: <SlidersHorizontal size={17} />, sections: ['general', 'about'] }
+    { id: 'app', icon: <SlidersHorizontal size={17} />, sections: ['general', 'about'] },
+    { id: 'guide', icon: <GuideIcon size={17} />, sections: ['guide'] }
   ]
 
   const pageMeta = Object.fromEntries(
@@ -635,6 +641,8 @@ export const SettingsModal: React.FC = () => {
               <span>{t('settings.tabTheme', 'Görünüm & Tema')}</span>
             </div>
 
+            <Personalize systemFonts={systemFonts} />
+
             <div>
               <label id="vrigo-theme-picker-label" style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '8px' }}>
                 {t('settings.theme')}
@@ -647,8 +655,8 @@ export const SettingsModal: React.FC = () => {
                 {[
                   ...THEMES.map((d) => ({
                     id: d.id as string,
-                    label: d.tr,
-                    desc: d.descTr,
+                    label: language === 'tr' ? d.tr : d.en,
+                    desc: language === 'tr' ? d.descTr : d.descEn,
                     swatch: [...d.swatch] as string[] | null
                   })),
                   { id: 'system', label: t('settings.themeSystem', 'Sistem'), desc: t('settings.themeSystemDesc', 'İşletim sistemini takip eder'), swatch: null as string[] | null }
@@ -659,6 +667,7 @@ export const SettingsModal: React.FC = () => {
                       key={th.id}
                       type="button"
                       role="radio"
+                      data-testid={`theme-${th.id}`}
                       aria-checked={isSelected}
                       onClick={() => setTheme(th.id as ThemeMode)}
                       style={{
@@ -731,7 +740,7 @@ export const SettingsModal: React.FC = () => {
             {/* Motion pack */}
             <div style={{ paddingTop: '14px', borderTop: '1px solid var(--border-subtle)' }}>
               <style>{`
-                .mp-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+                .mp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 10px; margin-top: 10px; }
                 .mp-tile { text-align: start; padding: 10px; border-radius: 10px; border: 1.5px solid var(--border-subtle); background: var(--bg-surface); color: var(--text-main); cursor: pointer; display: flex; flex-direction: column; gap: 8px; transition: border-color .2s ease, background-color .2s ease; }
                 .mp-tile:hover { border-color: var(--border-strong); }
                 .mp-tile[aria-checked="true"] { border-color: var(--accent); background: var(--bg-surface-active); }
@@ -742,12 +751,17 @@ export const SettingsModal: React.FC = () => {
                 .mp-table i { width: 26%; height: 34px; top: 12px; border-radius: 4px; background: var(--text-muted); animation: mp-deal 2.6s cubic-bezier(.34,1.45,.64,1) infinite; }
                 .mp-table i:nth-child(1) { left: 8%; } .mp-table i:nth-child(2) { left: 37%; animation-delay: .18s; } .mp-table i:nth-child(3) { left: 66%; animation-delay: .36s; }
                 @keyframes mp-flip { 0%, 15% { transform: perspective(160px) rotateY(0); opacity: 1; } 55%, 100% { transform: perspective(160px) rotateY(-100deg); opacity: 0; } }
+                .mp-type i { left: 14px; right: 18%; height: 5px; border-radius: 2px; background: var(--text-muted); animation: mp-type 2.6s steps(12, end) infinite; }
+                .mp-type i:nth-child(1) { top: 14px; } .mp-type i:nth-child(2) { top: 26px; right: 30%; animation-delay: .35s; } .mp-type i:nth-child(3) { top: 38px; right: 44%; animation-delay: .7s; }
+                .mp-curtain i { inset: 9px 14px; border-radius: 3px; background: var(--text-muted); animation: mp-curtain 2.6s cubic-bezier(.6,0,.2,1) infinite; }
+                @keyframes mp-type { 0% { clip-path: inset(0 100% 0 0); } 45%, 100% { clip-path: inset(0 0 0 0); } }
+                @keyframes mp-curtain { 0%, 8% { clip-path: inset(0 50% 0 50%); } 55%, 100% { clip-path: inset(0 0 0 0); } }
                 @keyframes mp-ink { 0% { transform: scale(0); opacity: .9; } 70%, 100% { transform: scale(1); opacity: 0; } }
                 @keyframes mp-deal { 0% { transform: translateY(-30px) rotate(-5deg); opacity: 0; } 35%, 100% { transform: none; opacity: 1; } }
                 @media (prefers-reduced-motion: reduce) { .mp-prev i { animation: none; } }
               `}</style>
               <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-main)' }}>
-                {t('settings.motionPack', tt("auto.da6dea36"))}
+                {t('settings.motionPack')}
               </div>
               <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>
                 {tt("auto.bfbff035")}
@@ -756,12 +770,14 @@ export const SettingsModal: React.FC = () => {
                 {([
                   ['page', tt("auto.f3fdbd76"), tt("auto.d8392674")],
                   ['ink', tt("auto.1f46021b"), tt("auto.6a3ef0db")],
-                  ['table', tt("auto.2fcfeaed"), tt("auto.a96c05f6")]
+                  ['table', tt("auto.2fcfeaed"), tt("auto.a96c05f6")],
+                  ['type', t('motionUi.type'), t('motionUi.typeDesc')],
+                  ['curtain', t('motionUi.curtain'), t('motionUi.curtainDesc')]
                 ] as const).map(([id, name, desc]) => (
                   <button key={id} type="button" role="radio" aria-checked={motionPack === id} className="mp-tile" onClick={() => setMotionPack(id)}>
                     <div className={`mp-prev mp-${id}`} aria-hidden="true">
                       <i />
-                      {id === 'table' && <><i /><i /></>}
+                      {(id === 'table' || id === 'type') && <><i /><i /></>}
                     </div>
                     <div>
                       <div style={{ fontSize: '13px', fontWeight: 600 }}>{name}</div>
@@ -914,22 +930,37 @@ export const SettingsModal: React.FC = () => {
               />
             </div>
 
-            {/* Paragraph Spacing Slider */}
-            <div>
+            {/* Paragraph Spacing Slider. The unit is em; book paragraphs have no gap, so it is off then. */}
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <label htmlFor="st-novel" style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-main)' }}>
+                {t('pageUi.novel')}
+              </label>
+              <input
+                id="st-novel"
+                data-testid="st-novel"
+                type="checkbox"
+                checked={novelParagraphs}
+                onChange={(e) => setNovelParagraphs(e.target.checked)}
+                style={{ width: '18px', height: '18px', accentColor: 'var(--accent)' }}
+              />
+            </div>
+            <div style={{ opacity: novelParagraphs ? 0.45 : 1 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '6px' }}>
                 <label style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-muted)' }}>
                   {t('settings.paragraphSpacing', 'Paragraf Boşluğu')}
                 </label>
                 <span style={{ fontSize: '12px', color: 'var(--text-main)', fontWeight: 500 }}>
-                  {settings.editorPreferences?.paragraphSpacing ?? 12}
+                  {Math.min(3, settings.editorPreferences?.paragraphSpacing ?? 1.7).toFixed(1)}
                 </span>
               </div>
               <input
                 type="range"
-                min="0"
-                max="32"
-                step="2"
-                value={settings.editorPreferences?.paragraphSpacing ?? 12}
+                data-testid="st-spacing"
+                min="0.2"
+                max="3"
+                step="0.1"
+                disabled={novelParagraphs}
+                value={Math.min(3, settings.editorPreferences?.paragraphSpacing ?? 1.7)}
                 onChange={(e) => updateEditorPreferences({ paragraphSpacing: Number(e.target.value) })}
                 style={{ width: '100%', accentColor: 'var(--accent)' }}
               />
@@ -1193,6 +1224,13 @@ export const SettingsModal: React.FC = () => {
             </div>
           </section>
 
+          <section id="settings-sec-guide" style={{ display: 'flex', flexDirection: 'column' }}>
+            <div>
+              <span>{pageMeta.guide.title}</span>
+            </div>
+            <Guide onOpenAppearance={() => selectCategory('theme')} onOpenAi={() => selectCategory('ai')} />
+          </section>
+
           <section id="settings-sec-aimode" style={{ display: 'flex', flexDirection: 'column' }}>
             <div>
               <span>{pageMeta.ai.title}</span>
@@ -1247,12 +1285,12 @@ export const SettingsModal: React.FC = () => {
                   fontSize: '13px'
                 }}
               >
-                <option value="ollama">Ollama (Yerel & Çevrimdışı - Gizlilik Odaklı)</option>
+                <option value="ollama">{tt('aiUi.ollamaOption')}</option>
                 <option value="gemini">Google Gemini</option>
                 <option value="openai">OpenAI (ChatGPT)</option>
                 <option value="anthropic">Anthropic Claude</option>
                 <option value="openrouter">OpenRouter</option>
-                <option value="custom">Özel Endpoint (OpenAI Uyumlu API)</option>
+                <option value="custom">{tt('aiUi.customOption')}</option>
               </select>
             </div>
 
@@ -1332,7 +1370,7 @@ export const SettingsModal: React.FC = () => {
                   type="text"
                   value={settings.ai?.model || ''}
                   onChange={(e) => updateAi({ model: e.target.value })}
-                  placeholder={settings.ai?.provider === 'ollama' ? 'Örn: qwen3.5:9b, gemma4:12b' : 'Örn: gpt-4o-mini, gemini-1.5-flash'}
+                  placeholder={settings.ai?.provider === 'ollama' ? tt('aiUi.exModels', undefined, { models: 'qwen3.5:9b, gemma4:12b' }) : tt('aiUi.exModels', undefined, { models: 'gpt-4o-mini, gemini-1.5-flash' })}
                   style={{
                     width: '100%',
                     padding: '9px 12px',
@@ -1630,7 +1668,10 @@ export const SettingsModal: React.FC = () => {
                 {tt("auto.ced81fb6")}
               </div>
               <div style={{ fontSize: '11px', color: 'var(--text-faint)', marginTop: '4px' }}>
-                v{__APP_VERSION__} • Electron + Vite + React 19 + TypeScript
+                v{__APP_VERSION__} • Tauri + Rust + React 19 + TypeScript
+              </div>
+              <div style={{ fontSize: '11px', color: 'var(--text-faint)', marginTop: '2px' }}>
+                © 2026 Adnan Efe Yavuz • GPL-3.0-or-later
               </div>
             </div>
 

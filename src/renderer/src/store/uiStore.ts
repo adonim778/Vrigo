@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export type MotionPack = 'page' | 'ink' | 'table'
+export type MotionPack = 'page' | 'ink' | 'table' | 'type' | 'curtain'
 export type MotionIntensity = 'soft' | 'normal' | 'lively'
 
 const readChoice = <T extends string>(key: string, allowed: readonly T[], fallback: T): T => {
@@ -38,7 +38,6 @@ interface UiState {
 
   // Typewriter & Paper Texture & Book Spread Preview & Focus Modes
   isParagraphFocusMode: boolean
-  isSheetMode: boolean
   isTypewriterSound: boolean
   isFacingPagesOpen: boolean
   /** Formatting toolbar: pinned to the top bar, or floating over the page. */
@@ -53,8 +52,6 @@ interface UiState {
   setToolbarMode: (mode: 'docked' | 'floating') => void
   toggleParagraphFocusMode: () => void
   setParagraphFocusMode: (value: boolean) => void
-  toggleSheetMode: () => void
-  setSheetMode: (value: boolean) => void
   toggleTypewriterSound: () => void
   setTypewriterSound: (value: boolean) => void
   toggleFacingPages: () => void
@@ -117,14 +114,6 @@ const getInitialParagraphFocusMode = (): boolean => {
   }
 }
 
-const getInitialSheetMode = (): boolean => {
-  try {
-    return localStorage.getItem('vrigo_sheet_mode') === 'true'
-  } catch {
-    return false
-  }
-}
-
 const getInitialTypewriterSound = (): boolean => {
   try {
     return localStorage.getItem('vrigo_typewriter_sound') === 'true'
@@ -165,7 +154,6 @@ export const useUiStore = create<UiState>((set, get) => ({
   isImportModalOpen: false,
 
   isParagraphFocusMode: (typeof window !== 'undefined' && typeof (window as any).__VRIGO_INITIAL_PARAGRAPH_FOCUS__ === 'boolean') ? (window as any).__VRIGO_INITIAL_PARAGRAPH_FOCUS__ : getInitialParagraphFocusMode(),
-  isSheetMode: (typeof window !== 'undefined' && typeof (window as any).__VRIGO_INITIAL_SHEET_MODE__ === 'boolean') ? (window as any).__VRIGO_INITIAL_SHEET_MODE__ : getInitialSheetMode(),
   isTypewriterSound: getInitialTypewriterSound(),
   isFacingPagesOpen: false,
   toolbarMode: (() => {
@@ -175,7 +163,7 @@ export const useUiStore = create<UiState>((set, get) => ({
       return 'docked' as const
     }
   })(),
-  motionPack: readChoice<MotionPack>('vrigo_motion_pack', ['page', 'ink', 'table'], 'page'),
+  motionPack: readChoice<MotionPack>('vrigo_motion_pack', ['page', 'ink', 'table', 'type', 'curtain'], 'page'),
   motionIntensity: readChoice<MotionIntensity>('vrigo_motion_intensity', ['soft', 'normal', 'lively'], 'normal'),
   motionSpeed: (() => {
     try {
@@ -236,39 +224,13 @@ export const useUiStore = create<UiState>((set, get) => ({
     try {
       localStorage.setItem('vrigo_paragraph_focus', String(next))
     } catch {}
-    if (next) { try { localStorage.setItem('vrigo_sheet_mode', 'false') } catch {} }
-    set(next ? { isParagraphFocusMode: true, isSheetMode: false } : { isParagraphFocusMode: false })
+    set(next ? { isParagraphFocusMode: true } : { isParagraphFocusMode: false })
   },
   setParagraphFocusMode: (value: boolean) => {
     try {
       localStorage.setItem('vrigo_paragraph_focus', String(value))
     } catch {}
-    if (value) { try { localStorage.setItem('vrigo_sheet_mode', 'false') } catch {} }
-    set(value ? { isParagraphFocusMode: true, isSheetMode: false } : { isParagraphFocusMode: false })
-  },
-
-  toggleSheetMode: () => {
-    const next = !get().isSheetMode
-    try {
-      localStorage.setItem('vrigo_sheet_mode', String(next))
-    } catch {}
-    if (next) {
-      try {
-        localStorage.setItem('vrigo_paragraph_focus', 'false')
-      } catch {}
-    }
-    set(next ? { isSheetMode: true, isParagraphFocusMode: false, isFacingPagesOpen: false } : { isSheetMode: false })
-  },
-  setSheetMode: (value: boolean) => {
-    try {
-      localStorage.setItem('vrigo_sheet_mode', String(value))
-    } catch {}
-    if (value) {
-      try {
-        localStorage.setItem('vrigo_paragraph_focus', 'false')
-      } catch {}
-    }
-    set(value ? { isSheetMode: true, isParagraphFocusMode: false, isFacingPagesOpen: false } : { isSheetMode: false })
+    set(value ? { isParagraphFocusMode: true } : { isParagraphFocusMode: false })
   },
 
   toggleTypewriterSound: () => {
@@ -285,7 +247,7 @@ export const useUiStore = create<UiState>((set, get) => ({
     set({ isTypewriterSound: value })
   },
 
-  toggleFacingPages: () => set((state) => (state.isFacingPagesOpen ? { isFacingPagesOpen: false } : { isFacingPagesOpen: true, isSheetMode: false })),
+  toggleFacingPages: () => set((state) => (state.isFacingPagesOpen ? { isFacingPagesOpen: false } : { isFacingPagesOpen: true })),
   setFacingPagesOpen: (value: boolean) => set({ isFacingPagesOpen: value }),
 
   newlyCreatedProjectForOpening: null,

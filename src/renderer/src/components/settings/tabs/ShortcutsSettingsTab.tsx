@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useSettingsStore } from '../../../store/settingsStore'
-import { useTranslation } from '../../../i18n/i18nStore'
+import { useTranslation, tt } from '../../../i18n/i18nStore'
 import { WritingMacro } from '../../../types'
 import { Keyboard, Plus, Trash2, HelpCircle, RotateCcw } from 'lucide-react'
 import { Button } from '../../common/Button'
@@ -28,6 +28,10 @@ const DEFAULT_MACROS: WritingMacro[] = [
     description: 'Yazar notu köşeli parantezi'
   }
 ]
+
+const BUILT_IN: Record<string, string> = { macro_dialogue_quote: 'quote', macro_dialogue_dash: 'dash', macro_brackets: 'bracket' }
+const macroText = (m: WritingMacro, part: 'Name' | 'Desc'): string | undefined =>
+  BUILT_IN[m.id] ? tt(`macroUi.${BUILT_IN[m.id]}${part}`) : part === 'Name' ? m.name : m.description
 
 const RESERVED_SHORTCUTS = new Set([
   'ctrl+z', 'ctrl+shift+z', 'ctrl+y', 'ctrl+s', 'ctrl+c', 'ctrl+v', 'ctrl+x',
@@ -80,7 +84,7 @@ export const ShortcutsSettingsTab: React.FC = () => {
       name: newMacroName.trim(),
       shortcut: newMacroShortcut.trim(),
       template: newMacroTemplate.trim(),
-      description: 'Kullanıcı tanımlı şablon'
+      description: tt('macroUi.custom')
     }
 
     const updated = [...macros, newMacro]
@@ -241,7 +245,7 @@ export const ShortcutsSettingsTab: React.FC = () => {
                 </label>
                 <input
                   type="text"
-                  placeholder="Örn: Fransız Tırnağı"
+                  placeholder={tt('macroUi.exName')}
                   value={newMacroName}
                   onChange={(e) => setNewMacroName(e.target.value)}
                   style={{ width: '100%', padding: '5px 8px', fontSize: '12px', borderRadius: '4px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-canvas)', color: 'var(--text-main)' }}
@@ -254,7 +258,7 @@ export const ShortcutsSettingsTab: React.FC = () => {
                 </label>
                 <input
                   type="text"
-                  placeholder="Tuşlayın (Örn: Ctrl+&quot; veya Alt+Q)"
+                  placeholder={tt('macroUi.exShortcut')}
                   value={newMacroShortcut}
                   onChange={(e) => setNewMacroShortcut(e.target.value)}
                   onKeyDown={handleShortcutKeyDown}
@@ -268,7 +272,7 @@ export const ShortcutsSettingsTab: React.FC = () => {
                 </label>
                 <input
                   type="text"
-                  placeholder="Örn: «|»"
+                  placeholder={tt('macroUi.exTemplate')}
                   value={newMacroTemplate}
                   onChange={(e) => setNewMacroTemplate(e.target.value)}
                   style={{ width: '100%', padding: '5px 8px', fontSize: '12px', borderRadius: '4px', border: '1px solid var(--border-subtle)', backgroundColor: 'var(--bg-canvas)', color: 'var(--text-main)' }}
@@ -308,11 +312,11 @@ export const ShortcutsSettingsTab: React.FC = () => {
                 </kbd>
                 <div>
                   <div style={{ fontSize: '12.5px', fontWeight: 500, color: 'var(--text-main)' }}>
-                    {macro.name}
+                    {macroText(macro, 'Name')}
                   </div>
                   {macro.description && (
                     <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                      {macro.description}
+                      {macroText(macro, 'Desc')}
                     </div>
                   )}
                 </div>

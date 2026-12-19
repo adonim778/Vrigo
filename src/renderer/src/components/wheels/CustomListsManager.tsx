@@ -16,7 +16,7 @@ import {
 } from '../../../../shared/wheels/customLists'
 import { CreateListModal } from './CreateListModal'
 import { ConfirmModal } from '../common/ConfirmModal'
-import { useTranslation } from '../../i18n/i18nStore'
+import { useTranslation, tt } from '../../i18n/i18nStore'
 
 interface CustomListsManagerProps {
   lists: CustomNameList[]
@@ -96,7 +96,7 @@ export const CustomListsManager: React.FC<CustomListsManagerProps> = ({
       if (!res.success || !res.data) return
 
       const { filePath, content, ext } = res.data
-      let listTitle = filePath.split(/[\\/]/).pop()?.replace(/\.[^/.]+$/, '') || 'İçe Aktarılan Liste'
+      let listTitle = filePath.split(/[\\/]/).pop()?.replace(/\.[^/.]+$/, '') || tt('nameUi.importedList')
       let items: string[] = []
       let type: 'name' | 'surname' = 'name'
       let gender: any = 'unspecified'
@@ -106,7 +106,7 @@ export const CustomListsManager: React.FC<CustomListsManagerProps> = ({
           const parsed = JSON.parse(content)
           const validation = validateCustomListJson(parsed)
           if (!validation.valid || !validation.data) {
-            onToast(validation.error || 'Geçersiz JSON formatı.')
+            onToast(validation.error || tt('nameUi.badJson'))
             return
           }
           if (validation.data.title) listTitle = validation.data.title
@@ -114,7 +114,7 @@ export const CustomListsManager: React.FC<CustomListsManagerProps> = ({
           if (validation.data.gender) gender = validation.data.gender
           if (validation.data.items) items = validation.data.items
         } catch {
-          onToast('JSON dosyası okunamadı.')
+          onToast(tt('nameUi.unreadableJson'))
           return
         }
       } else {
@@ -126,7 +126,7 @@ export const CustomListsManager: React.FC<CustomListsManagerProps> = ({
       }
 
       if (items.length === 0) {
-        onToast('Dosyada geçerli isim bulunamadı.')
+        onToast(tt('nameUi.noNames'))
         return
       }
 
@@ -154,13 +154,13 @@ export const CustomListsManager: React.FC<CustomListsManagerProps> = ({
     if (list.type === 'surname') return null
     switch (list.gender) {
       case 'female':
-        return <span style={{ fontSize: '11px', color: '#f472b6', backgroundColor: 'rgba(244, 114, 182, 0.12)', padding: '2px 8px', borderRadius: '4px' }}>Kadın</span>
+        return <span style={{ fontSize: '11px', color: '#f472b6', backgroundColor: 'rgba(244, 114, 182, 0.12)', padding: '2px 8px', borderRadius: '4px' }}>{tt('nameUi.female')}</span>
       case 'male':
-        return <span style={{ fontSize: '11px', color: '#60a5fa', backgroundColor: 'rgba(96, 165, 250, 0.12)', padding: '2px 8px', borderRadius: '4px' }}>Erkek</span>
+        return <span style={{ fontSize: '11px', color: '#60a5fa', backgroundColor: 'rgba(96, 165, 250, 0.12)', padding: '2px 8px', borderRadius: '4px' }}>{tt('nameUi.male')}</span>
       case 'unisex':
-        return <span style={{ fontSize: '11px', color: '#a78bfa', backgroundColor: 'rgba(167, 139, 250, 0.12)', padding: '2px 8px', borderRadius: '4px' }}>Unisex</span>
+        return <span style={{ fontSize: '11px', color: '#a78bfa', backgroundColor: 'rgba(167, 139, 250, 0.12)', padding: '2px 8px', borderRadius: '4px' }}>{tt('nameUi.unisex')}</span>
       default:
-        return <span style={{ fontSize: '11px', color: 'var(--text-muted)', backgroundColor: 'var(--bg-canvas)', padding: '2px 8px', borderRadius: '4px' }}>Genel</span>
+        return <span style={{ fontSize: '11px', color: 'var(--text-muted)', backgroundColor: 'var(--bg-canvas)', padding: '2px 8px', borderRadius: '4px' }}>{tt('nameUi.general')}</span>
     }
   }
 
@@ -367,7 +367,7 @@ export const CustomListsManager: React.FC<CustomListsManagerProps> = ({
                           border: '1px solid var(--border-subtle)'
                         }}
                       >
-                        {list.type === 'name' ? 'İsim (Ad)' : 'Soyisim'}
+                        {list.type === 'name' ? tt('nameUi.firstName') : tt('nameUi.surname')}
                       </span>
                       {getGenderBadge(list)}
                       <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>

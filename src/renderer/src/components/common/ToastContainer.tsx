@@ -53,6 +53,7 @@ export const ToastContainer: React.FC = () => {
       {toasts.map((toast) => (
         <div
           key={toast.id}
+          className="motion-toast"
           style={{
             pointerEvents: 'auto',
             display: 'flex',
@@ -67,7 +68,6 @@ export const ToastContainer: React.FC = () => {
             color: 'var(--text-main)',
             fontSize: '12.5px',
             lineHeight: 1.45,
-            animation: 'toastSlideIn 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
             backdropFilter: 'blur(8px)',
             transition: 'all 0.15s ease'
           }}

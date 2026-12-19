@@ -11,7 +11,7 @@ import {
   Scene
 } from '../../types'
 import { AlertTriangle, Users, MapPin, BookOpen } from 'lucide-react'
-import { useTranslation } from '../../i18n/i18nStore'
+import { useTranslation, tt } from '../../i18n/i18nStore'
 
 interface EventModalProps {
   isOpen: boolean
@@ -27,13 +27,13 @@ interface EventModalProps {
 }
 
 const PRECISION_OPTIONS: { id: TimelineDatePrecision; label: string; hint: string }[] = [
-  { id: 'exact', label: 'Exact Date', hint: 'e.g. September 12, 1987' },
-  { id: 'day', label: 'Day-level', hint: 'e.g. 12 September' },
-  { id: 'month', label: 'Month-level', hint: 'e.g. March 1987' },
-  { id: 'year', label: 'Year-level', hint: 'e.g. 1987 or Year 302' },
-  { id: 'approximate', label: 'Approximate', hint: 'e.g. Late October 1987, Around 1920' },
-  { id: 'relative', label: 'Relative', hint: 'e.g. Three days later, Before the war' },
-  { id: 'unknown', label: 'Unknown', hint: 'e.g. Unknown chronology' }
+  { id: 'exact', get label() { return tt('timelineUi.precisionOpt.exact') }, get hint() { return tt('timelineUi.precisionHint.exact') } },
+  { id: 'day', get label() { return tt('timelineUi.precisionOpt.day') }, get hint() { return tt('timelineUi.precisionHint.day') } },
+  { id: 'month', get label() { return tt('timelineUi.precisionOpt.month') }, get hint() { return tt('timelineUi.precisionHint.month') } },
+  { id: 'year', get label() { return tt('timelineUi.precisionOpt.year') }, get hint() { return tt('timelineUi.precisionHint.year') } },
+  { id: 'approximate', get label() { return tt('timelineUi.precisionOpt.approximate') }, get hint() { return tt('timelineUi.precisionHint.approximate') } },
+  { id: 'relative', get label() { return tt('timelineUi.precisionOpt.relative') }, get hint() { return tt('timelineUi.precisionHint.relative') } },
+  { id: 'unknown', get label() { return tt('timelineUi.precisionOpt.unknown') }, get hint() { return tt('timelineUi.precisionHint.unknown') } }
 ]
 
 export const EventModal: React.FC<EventModalProps> = ({
@@ -239,7 +239,7 @@ export const EventModal: React.FC<EventModalProps> = ({
               value={dateText}
               onChange={(e) => setDateText(e.target.value)}
               onBlur={handleDateTextBlur}
-              placeholder="e.g. September 12, 1987, Three days later, Before the war"
+              placeholder={tt('timelineUi.precisionHint.relative')}
               required
               style={{
                 width: '100%',
@@ -264,7 +264,7 @@ export const EventModal: React.FC<EventModalProps> = ({
                 marginBottom: '6px'
               }}
             >
-              Chronology Precision
+              {tt('timelineUi.precisionLabel')}
             </label>
             <select
               value={precision}
@@ -379,10 +379,10 @@ export const EventModal: React.FC<EventModalProps> = ({
                 outline: 'none'
               }}
             >
-              <option value="">No Relation</option>
-              <option value="after">Occurs After</option>
-              <option value="before">Occurs Before</option>
-              <option value="during">Occurs During</option>
+              <option value="">{tt('timelineUi.noRelation')}</option>
+              <option value="after">{tt('timelineUi.after')}</option>
+              <option value="before">{tt('timelineUi.before')}</option>
+              <option value="during">{tt('timelineUi.during')}</option>
             </select>
 
             <select
@@ -400,7 +400,7 @@ export const EventModal: React.FC<EventModalProps> = ({
                 opacity: relativeRelation ? 1 : 0.5
               }}
             >
-              <option value="">Select target event...</option>
+              <option value="">{tt('timelineUi.pickTarget')}</option>
               {existingEvents
                 .filter((ev) => ev.id !== initialEvent?.id)
                 .map((ev) => (

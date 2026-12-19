@@ -18,7 +18,7 @@ import {
 import { CreateSnapshotModal } from './CreateSnapshotModal'
 import { SnapshotPreviewModal } from './SnapshotPreviewModal'
 import { SnapshotDiffModal } from './SnapshotDiffModal'
-import { useTranslation } from '../../i18n/i18nStore'
+import { useTranslation, tt } from '../../i18n/i18nStore'
 
 export const SnapshotsView: React.FC = () => {
   const { t } = useTranslation()
@@ -393,7 +393,7 @@ export const SnapshotsView: React.FC = () => {
 
               {snapshots.map((snap) => {
                 const badge = getTriggerBadge(snap.trigger)
-                const dateStr = new Date(snap.createdAt).toLocaleString(undefined, {
+                const dateStr = new Date(snap.createdAt).toLocaleString(tt("auto.27b977bb"), {
                   dateStyle: 'medium',
                   timeStyle: 'short'
                 })
@@ -491,7 +491,7 @@ export const SnapshotsView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleOpenDiff(snap)}
-                        title="Şimdiki metinle karşılaştır"
+                        title={tt("auto.61b6e646")}
                         style={{
                           display: 'flex',
                           alignItems: 'center',
@@ -506,7 +506,7 @@ export const SnapshotsView: React.FC = () => {
                           cursor: 'pointer'
                         }}
                       >
-                        Karşılaştır
+                        {t('snapshotsView.compare')}
                       </button>
                       <button
                         type="button"
@@ -629,7 +629,7 @@ export const SnapshotsView: React.FC = () => {
               </div>
 
               {backups.map((b) => {
-                const dateStr = new Date(b.createdAt).toLocaleString(undefined, {
+                const dateStr = new Date(b.createdAt).toLocaleString(tt("auto.27b977bb"), {
                   dateStyle: 'medium',
                   timeStyle: 'short'
                 })
@@ -830,7 +830,7 @@ export const SnapshotsView: React.FC = () => {
             <p style={{ fontSize: '13.5px', color: 'var(--text-main)', lineHeight: 1.5, marginBottom: '12px' }}>
               {t('snapshotsView.restoreSnapshotPrompt')}
               <br />
-              <strong>{snapshotToRestore.label || t('snapshotsView.triggerMilestone', 'Anlık Görüntü')}</strong> ({new Date(snapshotToRestore.createdAt).toLocaleString()}).
+              <strong>{snapshotToRestore.label || t('snapshotsView.triggerMilestone', 'Anlık Görüntü')}</strong> ({new Date(snapshotToRestore.createdAt).toLocaleString(tt("auto.27b977bb"))}).
             </p>
 
             <div

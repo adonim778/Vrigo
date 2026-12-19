@@ -108,7 +108,7 @@ const MainContentView: React.FC = () => {
         fontSize: '14px'
       }}
     >
-      Select a chapter or scene from the manuscript sidebar.
+      {tt('editor.pickScene')}
     </div>
   )
 }

@@ -14,7 +14,7 @@ import {
   parseNameListInput,
   validateCustomListJson
 } from '../../../../shared/wheels/customLists'
-import { useTranslation } from '../../i18n/i18nStore'
+import { useTranslation, tt } from '../../i18n/i18nStore'
 
 interface CreateListModalProps {
   isOpen: boolean
@@ -58,7 +58,7 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
           const parsed = JSON.parse(content)
           const validation = validateCustomListJson(parsed)
           if (!validation.valid || !validation.data) {
-            setError(validation.error || 'Geçersiz JSON formatı.')
+            setError(validation.error || tt('nameUi.badJson'))
             return
           }
           if (validation.data.title) setTitle(validation.data.title)
@@ -67,7 +67,7 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
           if (validation.data.items) setRawText(validation.data.items.join('\n'))
           setError(null)
         } catch {
-          setError('JSON dosyası okunamadı. Geçerli bir JSON dosyası seçiniz.')
+          setError(tt('nameUi.unreadableJson'))
         }
       } else {
         // Plain TXT
@@ -75,7 +75,7 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
         setError(null)
       }
     } catch (err: any) {
-      setError(err.message || 'Dosya içe aktarılamadı.')
+      setError(err.message || tt('nameUi.importFailed'))
     }
   }
 
@@ -356,7 +356,7 @@ export const CreateListModal: React.FC<CreateListModalProps> = ({
               <textarea
                 value={rawText}
                 onChange={(e) => setRawText(e.target.value)}
-                placeholder={`Örnek:\n1. Arven\n2. Kael\n3. Taren\nveya: Arven, Kael, Taren, Lyra\n(Gemini veya ChatGPT'den aldığınız listeyi olduğu gibi yapıştırabilirsiniz)`}
+                placeholder={tt('nameUi.pasteHint')}
                 rows={7}
                 style={{
                   width: '100%',

@@ -5,6 +5,7 @@ import { useProjectStore } from '../../store/projectStore'
 import { SCREENPLAY_ORDER } from './extensions/Screenplay'
 import {
   Film,
+  Heading,
   Undo,
   Redo,
   Bold,
@@ -34,7 +35,6 @@ import {
   Volume2,
   VolumeX,
   Eye,
-  FileText,
   Check,
   Plus,
   Pilcrow,
@@ -49,6 +49,7 @@ import {
   PanelTop
 } from 'lucide-react'
 import { useUiStore } from '../../store/uiStore'
+import { placeMenu } from './placeMenu'
 import { useTranslation } from '../../i18n/i18nStore'
 import { MiniAiFixButton } from './MiniAiFixButton'
 import { useAiEnabled } from '../../hooks/useAiEnabled'
@@ -57,6 +58,8 @@ import { transformSelectionCase, insertSymbol, formatNow } from './textTransform
 import { speak, stopSpeaking } from '../../utils/insights'
 
 interface EditorToolbarProps {
+  /** Buttons stacked in a column; menus then open to the side. */
+  vertical?: boolean
   editor: Editor | null
 }
 
@@ -79,15 +82,17 @@ interface ToolbarMenuProps {
   active?: boolean
   entries: MenuEntry[]
   buttonStyle: React.CSSProperties
+  /** Open beside the button: the toolbar is standing upright. */
+  side?: boolean
 }
 
 /**
- * Etiketli açılır menü. Araç çubuğu yatay kaydırıldığı için liste
- * `position: fixed` ile düğmenin altına konumlandırılır (kırpılmaz).
+ * Etiketli açılır menü. Araç çubuğu kaydırıldığı için liste `position: fixed` ile
+ * pencereye göre yerleştirilir: altta yer yoksa yukarı, dik çubukta yana açılır.
  */
-const ToolbarMenu: React.FC<ToolbarMenuProps> = ({ label, icon, active, entries, buttonStyle }) => {
+const ToolbarMenu: React.FC<ToolbarMenuProps> = ({ label, icon, active, entries, buttonStyle, side = false }) => {
   const [open, setOpen] = useState(false)
-  const [pos, setPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 })
+  const [pos, setPos] = useState<React.CSSProperties>({})
   const btnRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
 
@@ -114,9 +119,7 @@ const ToolbarMenu: React.FC<ToolbarMenuProps> = ({ label, icon, active, entries,
 
   const toggle = () => {
     if (!open && btnRef.current) {
-      const r = btnRef.current.getBoundingClientRect()
-      const width = 248
-      setPos({ top: r.bottom + 6, left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)) })
+      setPos(placeMenu(btnRef.current.getBoundingClientRect(), 248, side))
     }
     setOpen(!open)
   }
@@ -143,10 +146,8 @@ const ToolbarMenu: React.FC<ToolbarMenuProps> = ({ label, icon, active, entries,
           aria-label={label}
           style={{
             position: 'fixed',
-            top: pos.top,
-            left: pos.left,
+            ...pos,
             width: 248,
-            maxHeight: 'calc(100vh - 80px)',
             overflowY: 'auto',
             padding: '6px',
             backgroundColor: 'var(--bg-surface)',
@@ -212,7 +213,7 @@ const ToolbarMenu: React.FC<ToolbarMenuProps> = ({ label, icon, active, entries,
   )
 }
 
-export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
+export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor, vertical = false }) => {
   const { isFocusMode, toggleFocusMode } = useUiStore()
   const { t, language } = useTranslation()
   const tr = language === 'tr'
@@ -222,12 +223,10 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
   const [isHeadingMenuOpen, setIsHeadingMenuOpen] = useState(false)
   const headingMenuRef = useRef<HTMLDivElement>(null)
   const headingPanelRef = useRef<HTMLDivElement>(null)
-  const [headingPos, setHeadingPos] = useState({ top: 0, left: 0 })
+  const [headingPos, setHeadingPos] = useState<React.CSSProperties>({})
 
   const isParagraphFocusMode = useUiStore((s) => s.isParagraphFocusMode)
   const toggleParagraphFocusMode = useUiStore((s) => s.toggleParagraphFocusMode)
-  const isSheetMode = useUiStore((s) => s.isSheetMode)
-  const toggleSheetMode = useUiStore((s) => s.toggleSheetMode)
   const isTypewriterSound = useUiStore((s) => s.isTypewriterSound)
   const toggleTypewriterSound = useUiStore((s) => s.toggleTypewriterSound)
   const toggleFacingPages = useUiStore((s) => s.toggleFacingPages)
@@ -326,7 +325,6 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
   const viewEntries: MenuEntry[] = [
     { id: 'h-aids', heading: true, label: t('toolbar.sectionAids') },
     { id: 'spotlight', label: t('toolbar.spotlight'), icon: <Eye size={14} />, active: isParagraphFocusMode, keepOpen: true, onSelect: toggleParagraphFocusMode },
-    { id: 'sheet', label: t('toolbar.sheetMode'), icon: <FileText size={14} />, active: isSheetMode, keepOpen: true, onSelect: toggleSheetMode },
     { id: 'sound', label: t('toolbar.typewriterSound'), icon: isTypewriterSound ? <Volume2 size={14} /> : <VolumeX size={14} />, active: isTypewriterSound, keepOpen: true, onSelect: toggleTypewriterSound },
     { id: 'read', label: tr ? 'Sesli oku (seçim ya da sahne)' : 'Read aloud (selection or scene)', icon: <Headphones size={14} />, onSelect: () => { const { from, to, empty } = editor.state.selection; const text = empty ? editor.getText() : editor.state.doc.textBetween(from, to, ' '); speak(text, tr ? 'tr-TR' : 'en-US') } },
     { id: 'read-stop', label: tr ? 'Okumayı durdur' : 'Stop reading', icon: <VolumeX size={14} />, onSelect: () => stopSpeaking() },
@@ -337,6 +335,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
   return (
     <div
       className="editor-toolbar-container"
+      data-vertical={vertical}
       data-tour="editor-toolbar"
       role="toolbar"
       aria-label="Editor"
@@ -355,6 +354,11 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
       }}
     >
       <style>{`
+        .editor-toolbar-container[data-vertical='true'] { flex-direction: column !important; overflow-x: hidden !important; overflow-y: auto !important; min-height: 0; max-width: none !important; }
+        .editor-toolbar-container[data-vertical='true'] > div { flex-direction: column; }
+        .editor-toolbar-container[data-vertical='true'] > div[data-divider] { width: 16px !important; height: 1px !important; margin: 3px 0 !important; }
+        .editor-toolbar-container[data-vertical='true'] > * { flex-shrink: 0; }
+        .editor-toolbar-container[data-vertical='true'] .mini-ai-label { display: none; }
         .editor-toolbar-container::-webkit-scrollbar { display: none; }
         .editor-toolbar-container button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
         .toolbar-menu-item:hover { background-color: var(--bg-surface-active) !important; }
@@ -390,7 +394,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
         </button>
       </div>
 
-      <div style={dividerStyle} />
+      <div data-divider style={dividerStyle} />
 
       {/* 2. Headings Dropdown Group */}
       <div style={{ position: 'relative' }} ref={headingMenuRef}>
@@ -399,12 +403,13 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
           onClick={(e) => {
             if (!isHeadingMenuOpen) {
               // The toolbar scrolls sideways, which would clip an absolutely placed list; place it against the window instead.
-              const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-              setHeadingPos({ top: r.bottom + 6, left: Math.max(8, Math.min(r.left, window.innerWidth - 180)) })
+              setHeadingPos(placeMenu((e.currentTarget as HTMLElement).getBoundingClientRect(), 170, vertical))
             }
             setIsHeadingMenuOpen(!isHeadingMenuOpen)
           }}
           title={t('toolbar.headingsMenu')}
+          aria-haspopup="menu"
+          aria-expanded={isHeadingMenuOpen}
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -421,9 +426,13 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
             transition: 'all 0.15s ease'
           }}
         >
-          <span className="toolbar-heading-label">
-            {isH1 ? 'H1' : isH2 ? 'H2' : isH3 ? 'H3' : isH4 ? 'H4' : t('toolbar.headingLabel')}
-          </span>
+          {vertical ? (
+            <Heading size={14} />
+          ) : (
+            <span className="toolbar-heading-label">
+              {isH1 ? 'H1' : isH2 ? 'H2' : isH3 ? 'H3' : isH4 ? 'H4' : t('toolbar.headingLabel')}
+            </span>
+          )}
           <ChevronDown size={11} />
         </button>
 
@@ -433,8 +442,8 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
             role="menu"
             style={{
               position: 'fixed',
-              top: headingPos.top,
-              left: headingPos.left,
+              ...headingPos,
+              overflowY: 'auto',
               backgroundColor: 'var(--bg-surface)',
               border: '1px solid var(--border-subtle)',
               borderRadius: '6px',
@@ -569,7 +578,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
         )}
       </div>
 
-      <div style={dividerStyle} />
+      <div data-divider style={dividerStyle} />
 
       {/* 3. Text marks */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '1px' }}>
@@ -626,11 +635,12 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
         </button>
       </div>
 
-      <div style={dividerStyle} />
+      <div data-divider style={dividerStyle} />
 
       {isScreenplay && (
         <>
           <ToolbarMenu
+        side={vertical}
             label={t('sp.element', 'Öğe')}
             icon={<Film size={14} />}
             active
@@ -643,12 +653,13 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
             }))}
             buttonStyle={buttonStyle(false)}
           />
-          <div style={dividerStyle} />
+          <div data-divider style={dividerStyle} />
         </>
       )}
 
       {/* 4. Labeled menus: paragraph tools & inserts */}
       <ToolbarMenu
+        side={vertical}
         label={t('toolbar.paragraph')}
         icon={<Pilcrow size={14} />}
         active={
@@ -663,6 +674,7 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
         buttonStyle={buttonStyle(false)}
       />
       <ToolbarMenu
+        side={vertical}
         label={t('toolbar.insert')}
         icon={<Plus size={14} />}
         active={editor.isActive('link')}
@@ -670,21 +682,22 @@ export const EditorToolbar: React.FC<EditorToolbarProps> = ({ editor }) => {
         buttonStyle={buttonStyle(false)}
       />
 
-      <div style={dividerStyle} />
+      <div data-divider style={dividerStyle} />
 
       {/* 5. Mini AI Quick Fix */}
       {aiOn && <MiniAiFixButton editor={editor} />}
 
       {/* 6. View & writing aids */}
       <ToolbarMenu
+        side={vertical}
         label={t('toolbar.view')}
         icon={<SlidersHorizontal size={14} />}
-        active={isParagraphFocusMode || isSheetMode || isTypewriterSound || toolbarMode === 'floating'}
+        active={isParagraphFocusMode || isTypewriterSound || toolbarMode === 'floating'}
         entries={viewEntries}
         buttonStyle={buttonStyle(false)}
       />
 
-      <div style={dividerStyle} />
+      <div data-divider style={dividerStyle} />
 
       {/* 7. Focus Mode toggle */}
       <button

@@ -12,7 +12,7 @@ import {
   extractVariationsFromAST
 } from '../../../../shared/search/searchReplaceUtils'
 import { ConfirmModal } from '../common/ConfirmModal'
-import { useTranslation } from '../../i18n/i18nStore'
+import { useTranslation, tt } from '../../i18n/i18nStore'
 import {
   Search,
   Replace,
@@ -35,14 +35,14 @@ type SearchModalMode = 'search' | 'replace' | 'clean'
 type SearchScope = 'all' | 'chapter' | 'scene'
 
 const CATEGORY_TABS: { id: SearchCategory; label: string; icon: React.ReactNode }[] = [
-  { id: 'all', label: 'All', icon: <Search size={12} /> },
-  { id: 'manuscript', label: 'Manuscript', icon: <FileText size={12} /> },
-  { id: 'characters', label: 'Characters', icon: <Users size={12} /> },
-  { id: 'locations', label: 'Locations', icon: <MapPin size={12} /> },
-  { id: 'ideas', label: 'Ideas', icon: <Lightbulb size={12} /> },
-  { id: 'notes', label: 'Notes', icon: <FileText size={12} /> },
-  { id: 'world', label: 'World', icon: <Globe size={12} /> },
-  { id: 'timeline', label: 'Timeline', icon: <Clock size={12} /> }
+  { id: 'all', get label() { return tt('searchUi.scope.all') }, icon: <Search size={12} /> },
+  { id: 'manuscript', get label() { return tt('searchUi.scope.manuscript') }, icon: <FileText size={12} /> },
+  { id: 'characters', get label() { return tt('searchUi.scope.characters') }, icon: <Users size={12} /> },
+  { id: 'locations', get label() { return tt('searchUi.scope.locations') }, icon: <MapPin size={12} /> },
+  { id: 'ideas', get label() { return tt('searchUi.scope.ideas') }, icon: <Lightbulb size={12} /> },
+  { id: 'notes', get label() { return tt('searchUi.scope.notes') }, icon: <FileText size={12} /> },
+  { id: 'world', get label() { return tt('searchUi.scope.world') }, icon: <Globe size={12} /> },
+  { id: 'timeline', get label() { return tt('searchUi.scope.timeline') }, icon: <Clock size={12} /> }
 ]
 
 export const SearchModal: React.FC = () => {
@@ -301,12 +301,11 @@ export const SearchModal: React.FC = () => {
       message: (
         <div>
           <p style={{ margin: '0 0 8px 0', lineHeight: 1.5 }}>
-            <strong>{targetReplaceCount}</strong> adet birebir <strong>"{findText}"</strong> eşleşmesi <strong>"{replaceText}"</strong> olarak değiştirilecek.
-            Öncesinde otomatik güvenlik kopyası alınacaktır.
+            {tt('searchReplace.confirmSummary', undefined, { count: targetReplaceCount, find: findText, replace: replaceText })}
           </p>
           {variationKeys.length > 0 && (
             <p style={{ margin: '0 0 10px 0', fontSize: '12px', color: 'var(--text-muted)', lineHeight: 1.4 }}>
-              <em>Not: Türkçe ek kurallarını korumak için ekli varyasyonlara ({variationKeys.slice(0, 4).join(', ')}{variationKeys.length > 4 ? ' vb.' : ''}) dokunulmayacaktır. Bunları arama ekranındaki varyasyon butonlarından seçerek ayrı ayrı değiştirebilirsiniz.</em>
+              <em>{tt('searchReplace.variationsNote', undefined, { list: variationKeys.slice(0, 4).join(', ') + (variationKeys.length > 4 ? tt('searchReplace.etc') : '') })}</em>
             </p>
           )}
           <div
@@ -433,21 +432,21 @@ export const SearchModal: React.FC = () => {
   const getCategoryBadge = (cat: SearchCategory) => {
     switch (cat) {
       case 'manuscript':
-        return { label: 'Prose', color: 'var(--accent)' }
+        return { label: tt('searchUi.kind.prose'), color: 'var(--accent)' }
       case 'characters':
-        return { label: 'Character', color: 'var(--highlight-character, #10b981)' }
+        return { label: tt('searchUi.kind.character'), color: 'var(--highlight-character, #10b981)' }
       case 'locations':
-        return { label: 'Location', color: 'var(--severity-medium, #f59e0b)' }
+        return { label: tt('searchUi.kind.location'), color: 'var(--severity-medium, #f59e0b)' }
       case 'ideas':
-        return { label: 'Idea', color: '#8b5cf6' }
+        return { label: tt('searchUi.kind.idea'), color: '#8b5cf6' }
       case 'notes':
-        return { label: 'Note', color: '#06b6d4' }
+        return { label: tt('searchUi.kind.note'), color: '#06b6d4' }
       case 'world':
-        return { label: 'World', color: '#ec4899' }
+        return { label: tt('searchUi.scope.world'), color: '#ec4899' }
       case 'timeline':
-        return { label: 'Timeline', color: '#3b82f6' }
+        return { label: tt('searchUi.scope.timeline'), color: '#3b82f6' }
       default:
-        return { label: 'Item', color: 'var(--text-muted)' }
+        return { label: tt('searchUi.kind.item'), color: 'var(--text-muted)' }
     }
   }
 
@@ -673,13 +672,13 @@ export const SearchModal: React.FC = () => {
                   ref={inputRef}
                   type="text"
                   role="combobox"
-                  aria-label="Search Project"
+                  aria-label={tt('searchUi.dialog')}
                   aria-expanded={results.length > 0}
                   aria-controls="vrigo-search-listbox"
                   aria-activedescendant={results.length > 0 ? `vrigo-search-option-${selectedIndex}` : undefined}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Search manuscript, characters, locations, notes, lore..."
+                  placeholder={tt('searchUi.placeholder')}
                   style={{
                     flex: 1,
                     fontSize: '15px',
@@ -766,7 +765,7 @@ export const SearchModal: React.FC = () => {
                 ref={listRef}
                 role="listbox"
                 id="vrigo-search-listbox"
-                aria-label="Search Results"
+                aria-label={tt('searchUi.results')}
                 style={{
                   flex: 1,
                   overflowY: 'auto',
@@ -898,32 +897,32 @@ export const SearchModal: React.FC = () => {
                     }}
                   >
                     <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-faint)', textTransform: 'none' }}>
-                      Search Across Your Novel
+                      {tt('searchUi.emptyTitle')}
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', fontSize: '12px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <FileText size={14} color="var(--accent)" />
-                        <span>Manuscript Prose & Scenes</span>
+                        <span>{tt('searchUi.emptyProse')}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <Users size={14} color="#10b981" />
-                        <span>Characters, Arcs & Aliases</span>
+                        <span>{tt('searchUi.emptyCharacters')}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <MapPin size={14} color="#f59e0b" />
-                        <span>Locations, Settings & Moods</span>
+                        <span>{tt('searchUi.emptyLocations')}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <Lightbulb size={14} color="#8b5cf6" />
-                        <span>Ideas & Plot Twists</span>
+                        <span>{tt('searchUi.emptyIdeas')}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <FileText size={14} color="#06b6d4" />
-                        <span>Author Planning Notes</span>
+                        <span>{tt('searchUi.emptyNotes')}</span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <Globe size={14} color="#ec4899" />
-                        <span>World Lore & Magic Systems</span>
+                        <span>{tt('searchUi.emptyWorld')}</span>
                       </div>
                     </div>
                   </div>
@@ -1197,7 +1196,7 @@ export const SearchModal: React.FC = () => {
                             setFindText(vTerm)
                           }}
                           onMouseDown={(e) => e.stopPropagation()}
-                          title={`"${vTerm}" ifadesini Bul alanına aktar ve sadece bu varyasyonu değiştir`}
+                          title={tt('searchReplace.moveToFind', undefined, { term: vTerm })}
                           style={{
                             padding: '2px 8px',
                             borderRadius: '12px',
@@ -1240,7 +1239,7 @@ export const SearchModal: React.FC = () => {
                       data-testid={`replace-match-item-${idx}`}
                       role="button"
                       tabIndex={0}
-                      aria-label={`${m.sceneTitle}, ${m.count} eşleşme`}
+                      aria-label={tt('searchReplace.matchesIn', undefined, { title: m.sceneTitle, count: m.count })}
                       onClick={(e) => {
                         e.stopPropagation()
                         setSelectedMatchIndex(idx)
@@ -1314,7 +1313,7 @@ export const SearchModal: React.FC = () => {
                                 setFindText(vTerm)
                               }}
                               onMouseDown={(e) => e.stopPropagation()}
-                              title={`Tıkla: "${vTerm}" olarak ara & değiştir`}
+                              title={tt('searchReplace.clickToSearch', undefined, { term: vTerm })}
                               style={{
                                 fontSize: '10.5px',
                                 padding: '1px 6px',
@@ -1335,7 +1334,7 @@ export const SearchModal: React.FC = () => {
                           data-testid={`replace-in-scene-${idx}`}
                           onClick={(e) => handleReplaceSingle(e, m)}
                           onMouseDown={(e) => e.stopPropagation()}
-                          title="Bu sahnedeki eşleşmeyi değiştir"
+                          title={tt('searchReplace.replaceInScene')}
                           style={{
                             padding: '3px 8px',
                             fontSize: '11px',
@@ -1360,7 +1359,7 @@ export const SearchModal: React.FC = () => {
                       {t('searchReplace.noMatches', 'Eşleşen sonuç bulunamadı.')}
                     </p>
                     <p style={{ margin: 0, fontSize: '11px', color: 'var(--text-faint)' }}>
-                      Kapsamı veya filtre ayarlarını değiştirerek tekrar deneyin.
+                      {tt('searchReplace.tryOther')}
                     </p>
                   </div>
                 )}
@@ -1514,17 +1513,17 @@ export const SearchModal: React.FC = () => {
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <ArrowUp size={11} /> <ArrowDown size={11} /> Gezin
+                <ArrowUp size={11} /> <ArrowDown size={11} /> {tt('searchUi.navigate')}
               </span>
               <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                <CornerDownLeft size={11} /> Seç / Aç
+                <CornerDownLeft size={11} /> {tt('searchReplace.selectOpen')}
               </span>
-              <span>ESC ile Kapat</span>
+              <span>{tt('searchReplace.escClose')}</span>
             </div>
 
             {mode === 'search' && results.length > 0 && (
               <span>
-                {results.length} {results.length === 1 ? 'eşleşme' : 'eşleşme'}
+                {tt('searchReplace.matchCount', undefined, { count: results.length })}
               </span>
             )}
             {mode === 'replace' && (

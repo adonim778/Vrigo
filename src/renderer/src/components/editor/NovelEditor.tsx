@@ -20,12 +20,16 @@ import { registerSaveFlushHandler } from '../../services/saveCoordinator'
 import { useProjectStore } from '../../store/projectStore'
 import { useUiStore } from '../../store/uiStore'
 import { useSettingsStore } from '../../store/settingsStore'
-import { useTranslation } from '../../i18n/i18nStore'
+import { useTranslation, tt } from '../../i18n/i18nStore'
 import { executeWritingMacro, matchShortcut } from '../../utils/macroManager'
 import { formatSafeFontFamily } from '../../utils/fontUtils'
 import { BookText, Clock, Check, X, Loader2 } from 'lucide-react'
 import { playTypewriterSound } from '../../utils/typewriterAudio'
 import { applySmartPunctuation } from './smartPunctuation'
+import { EditorBarStart, EditorBarEnd } from '../shell/Header'
+import { FloatingToolbar } from './FloatingToolbar'
+import { useLayoutStore } from '../../store/layoutStore'
+import { ChevronDown as ShowBarIcon } from 'lucide-react'
 
 interface NovelEditorProps {
   scene: Scene
@@ -146,21 +150,20 @@ const StatusMenu: React.FC<{
 }
 
 export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
-  const { t } = useTranslation()
+  const { t, language } = useTranslation()
   const settings = useSettingsStore((s) => s.settings)
   const updateScene = useProjectStore((s) => s.updateScene)
   const characters = useProjectStore((s) => s.project?.characters)
   const isFocusMode = useUiStore((s) => s.isFocusMode)
   const isParagraphFocusMode = useUiStore((s) => s.isParagraphFocusMode)
-  const isSheetMode = useUiStore((s) => s.isSheetMode)
   const isTypewriterSound = useUiStore((s) => s.isTypewriterSound)
-  const project = useProjectStore((s) => s.project)
-  const projectTitle = project?.metadata.title
   const chapterTitle = useProjectStore((s) => s.project?.chapters.find((c) => c.id === scene.chapterId)?.title)
   const toggleFocusMode = useUiStore((s) => s.toggleFocusMode)
   const setFocusMode = useUiStore((s) => s.setFocusMode)
   const toolbarMode = useUiStore((s) => s.toolbarMode)
   const floating = toolbarMode === 'floating'
+  const pageStyle = useLayoutStore((s) => s.pageStyle)
+  const novelParagraphs = useLayoutStore((s) => s.novelParagraphs)
   // While typing the floating toolbar steps back; moving the mouse brings it home.
   const [typing, setTyping] = useState(false)
   const typingTimer = useRef<number>(0)
@@ -531,7 +534,7 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
       if (dirtyVersionRef.current !== savedVersionRef.current) {
         const ok = await performSave()
         if (!ok) {
-          return { success: false, hasUnsaved: true, error: 'Sahne değişiklikleri diske kaydedilemedi.' }
+          return { success: false, hasUnsaved: true, error: tt('editor.saveFailed') }
         }
       }
       return { success: true, hasUnsaved: false }
@@ -724,6 +727,23 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
   }
 
   const editorPrefs = settings?.editorPreferences
+  const toolbarHeight = useLayoutStore((s) => s.toolbarHeight)
+  const setToolbarHeight = useLayoutStore((s) => s.setToolbarHeight)
+  const statusBarOn = useLayoutStore((s) => s.statusBar)
+  const barRef = useRef<HTMLDivElement>(null)
+  const startBarResize = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    const top = barRef.current?.getBoundingClientRect().top ?? 0
+    const move = (ev: PointerEvent) => setToolbarHeight(ev.clientY - top)
+    const up = () => {
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerup', up)
+      window.removeEventListener('pointercancel', up)
+    }
+    window.addEventListener('pointermove', move)
+    window.addEventListener('pointerup', up)
+    window.addEventListener('pointercancel', up)
+  }
   const spellcheckOn = editorPrefs?.spellcheck === true
   useEffect(() => {
     if (editor && !editor.isDestroyed) editor.view.dom.setAttribute('spellcheck', String(spellcheckOn))
@@ -744,7 +764,8 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
         overflow: 'hidden',
         position: 'relative',
         ['--editor-line-height' as any]: editorPrefs?.lineHeight ? String(editorPrefs.lineHeight) : '1.85',
-        ['--editor-paragraph-spacing' as any]: editorPrefs?.paragraphSpacing ? `${editorPrefs.paragraphSpacing}em` : '1.7em',
+        // Anything above 6 em is left over from the old slider, which counted in the wrong unit.
+        ['--editor-paragraph-spacing' as any]: editorPrefs?.paragraphSpacing && editorPrefs.paragraphSpacing <= 6 ? `${editorPrefs.paragraphSpacing}em` : '1.7em',
         ['--editor-font-size' as any]: editorPrefs?.fontSize ? `${editorPrefs.fontSize}px` : '18px',
         ['--editor-font-family' as any]: fontFamilyStyle,
         ['--editor-text-align' as any]: editorPrefs?.textAlign || 'left'
@@ -752,20 +773,6 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
     >
       <style>{`
         .editor-save-container:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-        .editor-float-toolbar {
-          position: absolute; left: 0; right: 0; bottom: 54px; margin: 0 auto; width: fit-content; max-width: calc(100% - 32px);
-          z-index: 15; padding: 4px 6px; border-radius: 14px;
-          background: color-mix(in srgb, var(--bg-surface) 86%, transparent);
-          -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3);
-          border: 1px solid var(--border-subtle);
-          box-shadow: 0 18px 40px -14px rgba(0,0,0,.65), 0 2px 8px rgba(0,0,0,.25);
-          animation: float-bar-in .5s cubic-bezier(.16,1,.3,1);
-          transition: opacity .45s ease, transform .45s cubic-bezier(.16,1,.3,1);
-        }
-        .editor-float-toolbar[data-typing="true"] { opacity: .16; transform: translateY(6px); }
-        .editor-float-toolbar:hover { opacity: 1; transform: none; }
-        @keyframes float-bar-in { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
-        @media (prefers-reduced-motion: reduce) { .editor-float-toolbar { animation: none; transition: none; } }
         @media (max-width: 1000px) {
           .editor-top-bar { grid-template-columns: minmax(0, 1fr) auto !important; }
           .editor-top-left-anchor { display: none !important; }
@@ -786,14 +793,22 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
         }
       `}</style>
 
-      {/* Top bar: toolbar centred, quiet save icon + status on the right */}
-      <div style={{ containerType: 'inline-size', containerName: 'editor-bar', flexShrink: 0, position: 'relative', zIndex: 5 }}>
+      {/* The one bar: where you are, the toolbar, then status. Drag its lower edge to resize or close it. */}
+      {toolbarHeight === 0 && !isFocusMode && (
+        <button type="button" className="editor-bar-reveal" data-testid="toolbar-show" onClick={() => setToolbarHeight(48)} title={t('layoutUi.showToolbar')} aria-label={t('layoutUi.showToolbar')}>
+          <ShowBarIcon size={15} />
+        </button>
+      )}
+      <div ref={barRef} data-testid="editor-bar" style={{ containerType: 'inline-size', containerName: 'editor-bar', flexShrink: 0, position: 'relative', zIndex: 5, display: toolbarHeight === 0 ? 'none' : 'block' }}>
+      {!isFocusMode && (
+        <div className="editor-bar-handle" data-testid="toolbar-handle" onPointerDown={startBarResize} title={t('layoutUi.resizeToolbar')} />
+      )}
       <div
         className="editor-top-bar"
         style={{
           padding: '0 16px',
-          minHeight: floating ? '40px' : '48px',
-          borderBottom: floating ? '1px solid transparent' : '1px solid var(--border-subtle)',
+          height: `${toolbarHeight || 48}px`,
+          borderBottom: floating ? '1px solid transparent' : '1px solid var(--chrome-line)',
           backgroundColor: floating ? 'transparent' : 'var(--bg-surface)',
           display: 'grid',
           gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
@@ -804,9 +819,9 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
           zIndex: 10
         }}
       >
-        <div className="editor-top-left-anchor" aria-hidden="true" />
+        <div className="editor-top-left-anchor" style={{ minWidth: 0 }}>{!isFocusMode && <EditorBarStart />}</div>
 
-        <div className="editor-toolbar-wrapper" style={{ minWidth: 0, display: 'flex', justifyContent: 'center' }}>
+        <div className="editor-toolbar-wrapper" style={{ minWidth: 0, display: 'flex', justifyContent: 'center', zoom: Math.min(1.3, (toolbarHeight || 48) / 48) } as React.CSSProperties}>
           {!floating && <EditorToolbar editor={editor} />}
         </div>
 
@@ -828,6 +843,7 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
               performSave({ status: newStatus })
             }}
           />
+          {!isFocusMode && <EditorBarEnd />}
         </div>
       </div>
       </div>
@@ -840,9 +856,9 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '5px 20px',
-            backgroundColor: '#fef9c3',
-            borderBottom: '1px solid #fde047',
-            color: '#854d0e',
+            backgroundColor: 'var(--bg-surface)',
+            borderBottom: '1px solid var(--border-subtle)',
+            color: 'var(--text-main)',
             fontSize: '12px',
             fontWeight: 500,
             zIndex: 9
@@ -851,8 +867,8 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <span
               style={{
-                backgroundColor: '#fde047',
-                color: '#713f12',
+                backgroundColor: 'color-mix(in srgb, var(--accent) 22%, transparent)',
+                color: 'var(--text-main)',
                 padding: '1px 6px',
                 borderRadius: '3px',
                 fontWeight: 700,
@@ -862,7 +878,7 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
               {t('common.search', 'Arama')}
             </span>
             <span>
-              "{searchHighlightQuery}" eşleşmeleri sarı renkle vurgulanıyor
+              {t('pageUi.searchNote').replace('{q}', searchHighlightQuery)}
             </span>
           </div>
           <button
@@ -874,8 +890,8 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
               alignItems: 'center',
               gap: '4px',
               border: 'none',
-              background: 'rgba(0,0,0,0.06)',
-              color: '#854d0e',
+              background: 'var(--bg-surface-active)',
+              color: 'var(--text-muted)',
               cursor: 'pointer',
               padding: '2px 8px',
               borderRadius: '4px',
@@ -895,7 +911,9 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
       {/* Main Scrollable Canvas Area with generous scroll padding & bottom space */}
       <div
         ref={scrollContainerRef}
-        className={isSheetMode ? 'editor-sheet-desk' : undefined}
+        className="editor-desk"
+        data-page={pageStyle}
+        data-novel={novelParagraphs && !isScreenplay ? '' : undefined}
         onScroll={handleContainerScroll}
         style={{
           flex: 1,
@@ -915,7 +933,7 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
       >
         <div
           style={{
-            maxWidth: isSheetMode ? '700px' : 'var(--editor-max-width, 740px)',
+            maxWidth: 'var(--editor-max-width, 740px)',
             width: '100%',
             margin: '0 auto',
             display: 'flex',
@@ -924,41 +942,19 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
           }}
         >
           <div
-            className={isSheetMode ? 'editor-sheet-page' : ''}
+            lang={language}
+            className={pageStyle === 'paper' ? 'editor-paper' : 'editor-plain'}
             style={{
               display: 'flex',
               flexDirection: 'column',
               flex: 1
             }}
           >
-            {/* Running Book Header when in Physical Page Sheet Mode */}
-            {isSheetMode && (
-              <div
-                className="editor-sheet-head"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  paddingBottom: '18px',
-                  marginBottom: '28px',
-                  borderBottom: '1px solid var(--border-subtle)',
-                  fontSize: '11px',
-                  letterSpacing: '0',
-                  textTransform: 'none',
-                  color: 'var(--text-faint)',
-                  fontFamily: 'var(--font-serif)'
-                }}
-              >
-                <span>{projectTitle || 'Vrigo Studio'}</span>
-                <span style={{ color: 'var(--accent)', opacity: 0.7 }}>✦</span>
-                <span>{chapterTitle || scene.title}</span>
-              </div>
-            )}
-
-            
-            {/* Editable Scene Title */}
-            <div style={{ marginBottom: '24px' }}>
+            {/* Editable Scene Title, set like the opening of a chapter */}
+            <div className="page-head">
+              {chapterTitle && <div className="page-head-chapter">{chapterTitle}</div>}
               <input
+                className="page-head-title"
                 type="text"
                 value={title}
                 onChange={(e) => {
@@ -970,28 +966,9 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
                 }}
                 onBlur={() => performSave()}
                 placeholder={t('editor.sceneTitlePlaceholder', 'Sahne Başlığı...')}
-                style={{
-                  fontFamily: 'var(--font-serif)',
-                  fontSize: '28px',
-                  fontWeight: 700,
-                  color: 'var(--text-main)',
-                  border: 'none',
-                  outline: 'none',
-                  backgroundColor: 'transparent',
-                  width: '100%',
-                  padding: '4px 0',
-                  letterSpacing: '-0.01em'
-                }}
+                aria-label={t('editor.sceneTitlePlaceholder', 'Sahne Başlığı...')}
               />
-              <div
-                style={{
-                  width: '40px',
-                  height: '2px',
-                  backgroundColor: 'var(--accent)',
-                  marginTop: '12px',
-                  opacity: 0.6
-                }}
-              />
+              <div className="page-head-mark" aria-hidden="true">❦</div>
             </div>
 
             {/* Tiptap Manuscript Prose Editor */}
@@ -1002,7 +979,7 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
                 display: 'flex',
                 flexDirection: 'column',
                 minHeight: '400px',
-                paddingBottom: isSheetMode ? '60px' : '160px'
+                paddingBottom: '160px'
               }}
               onClick={() => {
                 isUserScrolledAwayRef.current = false
@@ -1013,47 +990,17 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
             >
               <EditorContent editor={editor} />
             </div>
-
-            {/* Running Book Footer when in Physical Page Sheet Mode */}
-            {isSheetMode && (
-              <div
-                className="editor-sheet-foot"
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  paddingTop: '20px',
-                  marginTop: '20px',
-                  borderTop: '1px solid var(--border-subtle)',
-                  fontSize: '11px',
-                  color: 'var(--text-faint)',
-                  fontFamily: 'var(--font-serif)'
-                }}
-              >
-                <span>{t('editor.pageEstimate', { pages: Math.max(1, Math.ceil(words / 250)), words })}</span>
-              </div>
-            )}
           </div>
         </div>
       </div>
 
-      {/* Floating toolbar: a glass pill that glides over the page */}
-      {floating && (
-        <div
-          className="editor-float-toolbar"
-          data-typing={typing}
-          onMouseEnter={() => setTyping(false)}
-          onFocus={() => setTyping(false)}
-        >
-          <EditorToolbar editor={editor} />
-        </div>
-      )}
+      {floating && <FloatingToolbar editor={editor} typing={typing} onWake={() => setTyping(false)} />}
 
       {/* Bottom Status Bar */}
-      <div
+      {statusBarOn && <div
         style={{
           padding: '6px 24px',
-          borderTop: '1px solid var(--border-subtle)',
+          borderTop: '1px solid var(--chrome-line)',
           backgroundColor: 'var(--bg-surface)',
           display: 'flex',
           justifyContent: 'space-between',
@@ -1088,7 +1035,7 @@ export const NovelEditor: React.FC<NovelEditorProps> = ({ scene }) => {
             {t('editor.updated', 'Güncellendi')} {new Date(scene.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
           </span>
         </div>
-      </div>
+      </div>}
 
       {/* Floating Character Info Popover Card */}
       <CharacterHoverCard

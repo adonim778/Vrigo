@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react'
 import { AIWarning } from '../../types'
-import { useTranslation } from '../../i18n/i18nStore'
+import { useTranslation, tt } from '../../i18n/i18nStore'
 import {
   Bell,
   UserPlus,
@@ -74,16 +74,16 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
   const handleBatchFill = () => {
     const promptText =
       unregisteredNames.length > 0
-        ? `Metinde tespit edilen şu aday karakterleri kurgu bağlamında analiz et ve karakter kartı önerileri hazırla: ${unregisteredNames.join(', ')}`
-        : 'Metindeki aday karakterleri analiz et'
+        ? tt('radarUi.promptNames', undefined, { names: unregisteredNames.join(', ') })
+        : tt('radarUi.promptAll')
 
     useAiChatStore.getState().setPendingPrompt(promptText)
     useUiStore.getState().setAiPanelOpen(true)
     setIsOpen(false)
     showToast({
       type: 'info',
-      title: 'AI Asistanı Başlatıldı',
-      message: `${unregisteredNames.length} karakter kartı için analiz başlatılıyor.`
+      title: tt('radarUi.started'),
+      message: tt('radarUi.startedMsg', undefined, { count: unregisteredNames.length })
     })
   }
 
@@ -92,7 +92,7 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
     onDismissWarning(id)
     showToast({
       type: 'info',
-      message: title ? `"${title}" uyarısı yoksayıldı.` : 'Uyarı yoksayıldı.'
+      message: title ? tt('radarUi.dismissedNamed', undefined, { title }) : tt('radarUi.dismissed')
     })
   }
 
@@ -104,7 +104,7 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
     }
     showToast({
       type: 'success',
-      message: 'Tüm bildirimler ve uyarılar temizlendi.'
+      message: tt('radarUi.cleared')
     })
   }
 
@@ -114,7 +114,7 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
     updateAi({ warningSound: !isSoundEnabled })
     showToast({
       type: 'info',
-      message: !isSoundEnabled ? 'Uyarı bildirim sesleri açıldı.' : 'Uyarı bildirim sesleri kapatıldı.'
+      message: !isSoundEnabled ? tt('radarUi.soundOn') : tt('radarUi.soundOff')
     })
   }
 
@@ -259,7 +259,7 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
                   <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <span style={{ fontSize: '13.5px', fontWeight: 700, color: 'var(--text-main)' }}>
-                        Kurgu Radarı & Bildirimler
+                        {tt('radarUi.title')}
                       </span>
                       {count > 0 && (
                         <span
@@ -277,7 +277,7 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
                       )}
                     </div>
                     <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
-                      Metinde geçen yeni karakterlerin tespiti
+                      {tt('radarUi.subtitle')}
                     </span>
                   </div>
                 </div>
@@ -287,7 +287,7 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
                     <button
                       type="button"
                       onClick={handleDismissAll}
-                      title="Tüm bildirimleri temizle"
+                      title={tt('radarUi.clearAllTitle')}
                       style={{
                         background: 'none',
                         border: 'none',
@@ -312,7 +312,7 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
                       }}
                     >
                       <CheckCheck size={13} />
-                      <span>Tümünü Temizle</span>
+                      <span>{tt('radarUi.clearAll')}</span>
                     </button>
                   )}
 
@@ -347,8 +347,8 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
                 }}
               >
                 {[
-                  { id: 'all', label: 'Tümü', badge: count },
-                  { id: 'characters', label: 'Karakterler', badge: characterWarnings.length }
+                  { id: 'all', label: tt('radarUi.tabAll'), badge: count },
+                  { id: 'characters', label: tt('radarUi.tabCharacters'), badge: characterWarnings.length }
                 ].map((tab) => {
                   const isActive = activeTab === tab.id
                   return (
@@ -449,7 +449,7 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
                   }}
                 >
                   <Sparkles size={12} />
-                  <span>AI ile Oluştur</span>
+                  <span>{tt('radarUi.createWithAi')}</span>
                 </button>
               </div>
             )}
@@ -494,12 +494,12 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
                   </div>
                   <div>
                     <div style={{ fontSize: '13px', fontWeight: 600, color: 'var(--text-main)', marginBottom: '3px' }}>
-                      Kurgunuz Kusursuz
+                      {tt('radarUi.emptyTitle')}
                     </div>
                     <div style={{ fontSize: '11.5px', lineHeight: 1.5, maxWidth: '280px', margin: '0 auto' }}>
                       {activeTab === 'characters'
-                        ? 'Tüm karakterler kayıtlı; yeni tespit edilen aday bulunmuyor.'
-                        : 'Metninizde çözülmemiş uyarı veya kayıtsız karakter bulunmuyor.'}
+                        ? tt('radarUi.emptyCharacters')
+                        : tt('radarUi.emptyAll')}
                     </div>
                   </div>
                 </div>
@@ -550,7 +550,7 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
                               letterSpacing: '0'
                             }}
                           >
-                            {isCharacter ? 'Karakter Radarı' : 'Tutarlılık'}
+                            {isCharacter ? tt('radarUi.kindCharacter') : tt('radarUi.kindConsistency')}
                           </span>
 
                           {w.sceneTitle && (
@@ -643,7 +643,7 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
                             }}
                           >
                             <UserPlus size={13} />
-                            <span>Karakter Kartı Oluştur</span>
+                            <span>{tt('radarUi.createCard')}</span>
                           </button>
                         ) : null}
 
@@ -697,7 +697,7 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
               <button
                 type="button"
                 onClick={toggleSound}
-                title={isSoundEnabled ? 'Bildirim sesini kapat' : 'Bildirim sesini aç'}
+                title={isSoundEnabled ? tt('radarUi.muteTitle') : tt('radarUi.unmuteTitle')}
                 style={{
                   background: 'none',
                   border: 'none',
@@ -711,7 +711,7 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
                 }}
               >
                 {isSoundEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
-                <span>{isSoundEnabled ? 'Uyarı Sesi Açık' : 'Uyarı Sesi Kapalı'}</span>
+                <span>{isSoundEnabled ? tt('radarUi.soundStateOn') : tt('radarUi.soundStateOff')}</span>
               </button>
 
               <button
@@ -735,7 +735,7 @@ export const AiWarningsPopover: React.FC<AiWarningsPopoverProps> = ({
                 onMouseLeave={(e) => (e.currentTarget.style.color = 'var(--text-muted)')}
               >
                 <SettingsIcon size={12} />
-                <span>Radar Ayarları</span>
+                <span>{tt('radarUi.settings')}</span>
               </button>
             </div>
           </div>

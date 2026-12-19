@@ -3,7 +3,7 @@ import { Modal } from '../common/Modal'
 import { Button } from '../common/Button'
 import { Scene, SceneStatus, Character, Location, Chapter } from '../../types'
 import { User, MapPin, Tag, Palette } from 'lucide-react'
-import { useTranslation } from '../../i18n/i18nStore'
+import { useTranslation, tt } from '../../i18n/i18nStore'
 
 interface StoryboardEditModalProps {
   isOpen: boolean
@@ -25,14 +25,14 @@ const STATUS_OPTIONS: { value: SceneStatus; labelKey: string; color: string }[] 
 ]
 
 const COLOR_PRESETS = [
-  { label: 'None', value: '' },
-  { label: 'Red', value: '#ef4444' },
-  { label: 'Amber', value: '#f59e0b' },
-  { label: 'Green', value: '#10b981' },
-  { label: 'Blue', value: '#3b82f6' },
-  { label: 'Purple', value: '#8b5cf6' },
-  { label: 'Rose', value: '#ec4899' },
-  { label: 'Slate', value: '#64748b' }
+  { get label() { return tt('common.none') }, value: '' },
+  { get label() { return tt('sceneColor.red') }, value: '#ef4444' },
+  { get label() { return tt('sceneColor.amber') }, value: '#f59e0b' },
+  { get label() { return tt('sceneColor.green') }, value: '#10b981' },
+  { get label() { return tt('sceneColor.blue') }, value: '#3b82f6' },
+  { get label() { return tt('sceneColor.purple') }, value: '#8b5cf6' },
+  { get label() { return tt('sceneColor.rose') }, value: '#ec4899' },
+  { get label() { return tt('sceneColor.slate') }, value: '#64748b' }
 ]
 
 export const StoryboardEditModal: React.FC<StoryboardEditModalProps> = ({
@@ -69,7 +69,7 @@ export const StoryboardEditModal: React.FC<StoryboardEditModalProps> = ({
 
       await onSave({
         ...scene,
-        title: title.trim() || 'Untitled Scene',
+        title: title.trim() || tt('boardUi.untitled'),
         synopsis,
         status,
         povCharacterId: povCharacterId || null,
@@ -107,7 +107,7 @@ export const StoryboardEditModal: React.FC<StoryboardEditModalProps> = ({
         {/* Title */}
         <div>
           <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, textTransform: 'none', letterSpacing: '0', color: 'var(--text-muted)', marginBottom: '6px' }}>
-            Scene Title
+            {tt('boardUi.sceneTitle')}
           </label>
           <input
             type="text"
@@ -197,7 +197,7 @@ export const StoryboardEditModal: React.FC<StoryboardEditModalProps> = ({
             value={synopsis}
             onChange={(e) => setSynopsis(e.target.value)}
             rows={3}
-            placeholder="Key narrative turning points and events in this scene..."
+            placeholder={tt('boardUi.synopsisHint')}
             style={{
               width: '100%',
               padding: '8px 12px',
@@ -218,7 +218,7 @@ export const StoryboardEditModal: React.FC<StoryboardEditModalProps> = ({
           <div>
             <label style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'none', letterSpacing: '0', color: 'var(--text-muted)', marginBottom: '6px' }}>
               <User size={12} color="var(--accent)" />
-              <span>POV Character</span>
+              <span>{tt('boardUi.pov')}</span>
             </label>
             <select
               value={povCharacterId}
@@ -246,7 +246,7 @@ export const StoryboardEditModal: React.FC<StoryboardEditModalProps> = ({
           <div>
             <label style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'none', letterSpacing: '0', color: 'var(--text-muted)', marginBottom: '6px' }}>
               <MapPin size={12} color="var(--accent)" />
-              <span>Primary Location</span>
+              <span>{tt('boardUi.location')}</span>
             </label>
             <select
               value={primaryLocationId}
@@ -276,7 +276,7 @@ export const StoryboardEditModal: React.FC<StoryboardEditModalProps> = ({
         <div>
           <label style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'none', letterSpacing: '0', color: 'var(--text-muted)', marginBottom: '6px' }}>
             <Palette size={12} color="var(--accent)" />
-            <span>Card Accent Color</span>
+            <span>{tt('boardUi.accent')}</span>
           </label>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             {COLOR_PRESETS.map((p) => {
@@ -313,13 +313,13 @@ export const StoryboardEditModal: React.FC<StoryboardEditModalProps> = ({
         <div>
           <label style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '11px', fontWeight: 600, textTransform: 'none', letterSpacing: '0', color: 'var(--text-muted)', marginBottom: '6px' }}>
             <Tag size={12} color="var(--accent)" />
-            <span>Planning Note / Focus</span>
+            <span>{tt('boardUi.note')}</span>
           </label>
           <input
             type="text"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="e.g. Needs foreshadowing for Chapter 4; reveal sword..."
+            placeholder={tt('boardUi.noteHint')}
             style={{
               width: '100%',
               padding: '7px 10px',
@@ -335,18 +335,18 @@ export const StoryboardEditModal: React.FC<StoryboardEditModalProps> = ({
         {/* Swain's Triad Scene Planning (Goal, Conflict, Outcome) */}
         <div style={{ padding: '10px 12px', borderRadius: '6px', backgroundColor: 'rgba(0,0,0,0.02)', border: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <div style={{ fontSize: '11px', fontWeight: 700, textTransform: 'none', letterSpacing: '0', color: 'var(--accent)' }}>
-            Sahne Kurgu Triadı (Hedef - Çatışma - Sonuç)
+            {tt('boardUi.triad')}
           </div>
 
           <div>
             <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
-              🎯 Sahne Amacı (Karakter bu sahnede ne elde etmek istiyor?)
+              {tt('boardUi.goal')}
             </label>
             <input
               type="text"
               value={goal}
               onChange={(e) => setGoal(e.target.value)}
-              placeholder="ör. Gizli mektubu çalmak; gerçeği itiraf ettirmek..."
+              placeholder={tt('boardUi.exGoal')}
               style={{
                 width: '100%',
                 padding: '6px 10px',
@@ -362,13 +362,13 @@ export const StoryboardEditModal: React.FC<StoryboardEditModalProps> = ({
 
           <div>
             <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
-              ⚡ Çatışma & Engel (Amaca ulaşırken karşısına çıkan iç/dış engel ne?)
+              {tt('boardUi.conflict')}
             </label>
             <input
               type="text"
               value={conflict}
               onChange={(e) => setConflict(e.target.value)}
-              placeholder="ör. Muhafızların nöbet değişimi erken başladı; kendi korkusu..."
+              placeholder={tt('boardUi.exConflict')}
               style={{
                 width: '100%',
                 padding: '6px 10px',
@@ -384,13 +384,13 @@ export const StoryboardEditModal: React.FC<StoryboardEditModalProps> = ({
 
           <div>
             <label style={{ display: 'block', fontSize: '11px', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '4px' }}>
-              🏁 Sonuç & Durum Değişikliği (Sahne bittiğinde ne oldu?)
+              {tt('boardUi.outcome')}
             </label>
             <input
               type="text"
               value={outcome}
               onChange={(e) => setOutcome(e.target.value)}
-              placeholder="ör. Mektubu çaldı ama yakalandı; yeni bir şüpheli öğrendi..."
+              placeholder={tt('boardUi.exOutcome')}
               style={{
                 width: '100%',
                 padding: '6px 10px',

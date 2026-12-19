@@ -5,7 +5,6 @@ import { useRecentStore } from '../../store/recentStore'
 import { useSettingsStore } from '../../store/settingsStore'
 import { useTranslation } from '../../i18n/i18nStore'
 import { FullLibraryView } from './FullLibraryView'
-import { BookshelfSwitcher } from './BookshelfSwitcher'
 import { CreateProjectModal } from '../dialogs/CreateProjectModal'
 import { VrigoLogo } from '../common/VrigoLogo'
 
@@ -32,7 +31,7 @@ export const LibraryView: React.FC = () => {
 
   return (
     <div
-      className="library-view-container"
+      className="library-view-container motion-screen"
       style={{
         height: '100vh',
         width: '100vw',
@@ -54,9 +53,6 @@ export const LibraryView: React.FC = () => {
           <span style={{ fontFamily: 'var(--font-display)', fontSize: 17, fontWeight: 500, letterSpacing: '-0.01em' }}>Vrigo</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <div style={{ width: 200 }}>
-            <BookshelfSwitcher />
-          </div>
           <button
             type="button"
             className="lib-icon-btn"

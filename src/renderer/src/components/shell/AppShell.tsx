@@ -2,8 +2,7 @@ import { recordWords, totalWords } from '../../utils/insights'
 import { useAiEnabled } from '../../hooks/useAiEnabled'
 import { useSettingsStore } from '../../store/settingsStore'
 import React, { Suspense, useEffect, useState } from 'react'
-import { Header } from './Header'
-import { Sidebar } from './Sidebar'
+import { Dock } from './Dock'
 import { MainContent } from '../editor/MainContent'
 import { ErrorDialog } from '../dialogs/ErrorDialog'
 import { AiAssistantModal } from '../ai/AiAssistantModal'
@@ -19,8 +18,6 @@ const SearchModal = React.lazy(() => import('../search/SearchModal').then((m) =>
 const AiChatPanel = React.lazy(() => import('../ai/AiChatPanel').then((m) => ({ default: m.AiChatPanel })))
 const ImportModal = React.lazy(() => import('../dialogs/ImportModal').then((m) => ({ default: m.ImportModal })))
 
-const CHROME_MS = 520
-const CHROME_EASE = 'cubic-bezier(0.16, 1, 0.3, 1)'
 
 export const AppShell: React.FC = () => {
   const error = useProjectStore((s) => s.error)
@@ -34,7 +31,6 @@ export const AppShell: React.FC = () => {
 
   const {
     isFocusMode,
-    isSidebarCollapsed,
     toggleFocusMode,
     setFocusMode,
     toggleSidebar,
@@ -193,39 +189,12 @@ export const AppShell: React.FC = () => {
           transition: 'margin-right 0.22s cubic-bezier(0.16, 1, 0.3, 1)'
         }}
       >
-        {/* Chrome that empties out when focus mode starts */}
-        <div
-          aria-hidden={immersive}
-          style={{
-            flexShrink: 0,
-            width: immersive ? 0 : isSidebarCollapsed ? 56 : 248,
-            opacity: immersive ? 0 : 1,
-            overflow: 'hidden',
-            visibility: immersive ? 'hidden' : 'visible',
-            transition: `width ${CHROME_MS}ms ${CHROME_EASE}, opacity ${CHROME_MS * 0.7}ms ease, visibility 0s linear ${immersive ? CHROME_MS : 0}ms`
-          }}
-        >
-          <Sidebar />
+        {/* Docks empty out when focus mode starts */}
+        <Dock side="left" hidden={immersive} />
+        <div style={{ display: 'flex', flex: 1, minWidth: 0, minHeight: 0, overflow: 'hidden', order: 1 }}>
+          <MainContent />
         </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, minHeight: 0 }}>
-          <div
-            aria-hidden={immersive}
-            style={{
-              flexShrink: 0,
-              height: immersive ? 0 : 48,
-              opacity: immersive ? 0 : 1,
-              overflow: immersive ? 'hidden' : 'visible', // visible so the menu and warnings popovers can drop below the bar
-              visibility: immersive ? 'hidden' : 'visible',
-              transition: `height ${CHROME_MS}ms ${CHROME_EASE}, opacity ${CHROME_MS * 0.7}ms ease, visibility 0s linear ${immersive ? CHROME_MS : 0}ms`
-            }}
-          >
-            <Header />
-          </div>
-          <div style={{ display: 'flex', flex: 1, minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
-            <MainContent />
-          </div>
-        </div>
+        <Dock side="right" hidden={immersive} />
       </div>
 
       {isSearchOpen && (

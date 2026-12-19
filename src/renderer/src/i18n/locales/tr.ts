@@ -99,7 +99,6 @@ export const tr = {
     hr: 'Ayırıcı çizgi',
     sceneBreak: 'Sahne sonu ayracı',
     spotlight: 'Paragraf odağı',
-    sheetMode: 'Kitap sayfası görünümü',
     facingPages: 'Kitap açılımı önizlemesi',
     typewriterSound: 'Daktilo tuş sesi',
     focusMode: 'Odak modu',

@@ -14,7 +14,7 @@ const getApi = () => (window as any).vrigoApi
  * Each shelf is a root folder that owns its books; switching remounts that
  * folder, adopts discovered books and filters the library to the shelf.
  */
-export const BookshelfSwitcher: React.FC = () => {
+export const BookshelfSwitcher: React.FC<{ asTitle?: boolean }> = ({ asTitle = false }) => {
 
   const bookshelves = useRecentStore((s) => s.bookshelves)
   const activeBookshelfId = useRecentStore((s) => s.activeBookshelfId)
@@ -161,8 +161,14 @@ export const BookshelfSwitcher: React.FC = () => {
   }
 
   return (
-    <div ref={containerRef} style={{ padding: '0 12px', position: 'relative', marginBottom: '8px' }}>
+    <div ref={containerRef} style={asTitle ? { position: 'relative', alignSelf: 'flex-start', maxWidth: '100%' } : { padding: '0 12px', position: 'relative', marginBottom: '8px' }}>
       {/* Current Bookshelf Button */}
+      {asTitle ? (
+        <button type="button" className="lib-title-switch" data-testid="bookshelf-title" aria-expanded={popoverOpen} onClick={() => setPopoverOpen((v) => !v)} title={activeShelf?.path || tt("auto.e2bfe383")}>
+          <span className="lib-title">{activeLabel}</span>
+          <ChevronDown size={22} strokeWidth={1.8} />
+        </button>
+      ) : (
       <button
         type="button"
         onClick={() => setPopoverOpen((v) => !v)}
@@ -215,6 +221,7 @@ export const BookshelfSwitcher: React.FC = () => {
           }}
         />
       </button>
+      )}
 
       {/* Shelf Popover */}
       {popoverOpen && (
@@ -222,8 +229,7 @@ export const BookshelfSwitcher: React.FC = () => {
           style={{
             position: 'absolute',
             top: 'calc(100% + 8px)',
-            left: 12,
-            right: 12,
+            ...(asTitle ? { insetInlineStart: 0, width: 280 } : { left: 12, right: 12 }),
             zIndex: 50,
             backgroundColor: 'var(--library-sidebar-bg, #0d0f14)',
             border: '1px solid var(--border-subtle)',

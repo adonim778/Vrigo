@@ -102,7 +102,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               onMouseEnter={(e) => (e.currentTarget.style.filter = 'brightness(1.1)')}
               onMouseLeave={(e) => (e.currentTarget.style.filter = 'none')}
             >
-              Pencereyi Kapat ve Devam Et
+              {useI18nStore.getState().t('ui.errorContinue')}
             </button>
           </div>
         </div>

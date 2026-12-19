@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useTranslation } from '../../i18n/i18nStore'
+import { useTranslation, tt } from '../../i18n/i18nStore'
 import { Chapter, calculateWordCount } from '../../types'
 import { useProjectStore } from '../../store/projectStore'
 import { StatusBadge } from '../shell/StatusBadge'
@@ -100,9 +100,9 @@ export const ChapterInspector: React.FC<ChapterInspectorProps> = ({ chapter }) =
               color: 'var(--text-muted)'
             }}
           >
-            <span>{scenes.length} Scenes</span>
-            <span>{totalWords.toLocaleString()} Words</span>
-            <span>Created: {new Date(chapter.createdAt).toLocaleDateString()}</span>
+            <span>{tt('chapterUi.scenes', undefined, { count: scenes.length })}</span>
+            <span>{tt('chapterUi.words', undefined, { count: totalWords.toLocaleString() })}</span>
+            <span>{tt('chapterUi.created', undefined, { date: new Date(chapter.createdAt).toLocaleDateString(tt("auto.27b977bb")) })}</span>
           </div>
         </div>
 
@@ -116,7 +116,7 @@ export const ChapterInspector: React.FC<ChapterInspectorProps> = ({ chapter }) =
           }}
         >
           <h3 style={{ fontSize: '15px', fontWeight: 600, color: 'var(--text-main)' }}>
-            Scenes in this Chapter
+            {tt('chapterUi.scenesHere')}
           </h3>
           <div style={{ display: 'flex', gap: '8px' }}>
             <Button
@@ -125,7 +125,7 @@ export const ChapterInspector: React.FC<ChapterInspectorProps> = ({ chapter }) =
               icon={<Zap size={14} />}
               onClick={() => quickCreateScene(chapter.id)}
             >
-              Quick Add
+              {tt('chapterUi.quickAdd')}
             </Button>
             <Button
               variant="primary"
@@ -219,7 +219,7 @@ export const ChapterInspector: React.FC<ChapterInspectorProps> = ({ chapter }) =
                           fontVariantNumeric: 'tabular-nums'
                         }}
                       >
-                        {sceneWords.toLocaleString()} words
+                        {tt('chapterUi.words', undefined, { count: sceneWords.toLocaleString() })}
                       </span>
                     )}
                     <StatusBadge status={scene.status} />

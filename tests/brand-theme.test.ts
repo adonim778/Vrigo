@@ -11,10 +11,10 @@ const root = process.cwd()
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf-8')
 
 describe('theme system integrity', () => {
-  it('the theme registry defines Espresso plus nineteen palettes, each with a CSS block', () => {
+  it('the theme registry defines Espresso plus twenty-nine palettes, each with a CSS block', () => {
     const reg = read('src/shared/themes.ts')
     const ids = Array.from(reg.matchAll(/{ id: '([a-z]+)', mode:/g)).map((m) => m[1])
-    expect(ids).toEqual(['dark', 'emerald', 'sapphire', 'burgundy', 'amethyst', 'copper', 'moss', 'ivory', 'porcelain', 'rose', 'sage', 'neon', 'terminal', 'noir', 'blueprint', 'dusk', 'kraft', 'bauhaus', 'glacier', 'aero'])
+    expect(ids).toEqual(['dark', 'typewriter', 'library', 'candy', 'concrete', 'amber', 'ocean', 'vaporwave', 'newsprint', 'desert', 'lavender', 'emerald', 'sapphire', 'burgundy', 'amethyst', 'copper', 'moss', 'ivory', 'porcelain', 'rose', 'sage', 'neon', 'terminal', 'noir', 'blueprint', 'dusk', 'kraft', 'bauhaus', 'glacier', 'aero'])
     const css = read('src/renderer/src/styles/global.css')
     for (const id of ids.filter((i) => i !== 'dark')) {
       expect(css).toContain(`[data-theme='${id}'] {`)

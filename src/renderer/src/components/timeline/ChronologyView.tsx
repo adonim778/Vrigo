@@ -284,7 +284,7 @@ export const ChronologyView: React.FC<ChronologyViewProps> = ({
                             e.stopPropagation()
                             onEditEvent(ev)
                           }}
-                          title="Edit Event"
+                          title={tt('timelineUi.editEvent')}
                           style={{ padding: '4px', color: 'var(--text-muted)' }}
                         >
                           <Edit2 size={13} />
@@ -295,7 +295,7 @@ export const ChronologyView: React.FC<ChronologyViewProps> = ({
                             e.stopPropagation()
                             onDuplicateEvent(ev.id)
                           }}
-                          title="Duplicate Event"
+                          title={tt('timelineUi.duplicateEvent')}
                           style={{ padding: '4px', color: 'var(--text-muted)' }}
                         >
                           <Copy size={13} />
@@ -306,7 +306,7 @@ export const ChronologyView: React.FC<ChronologyViewProps> = ({
                             e.stopPropagation()
                             onDeleteEvent(ev)
                           }}
-                          title="Delete Event"
+                          title={tt('timelineUi.deleteEvent')}
                           style={{ padding: '4px', color: 'var(--text-muted)' }}
                         >
                           <Trash2 size={13} />

@@ -956,7 +956,7 @@ export const autoTr: Record<string, string> = {
   "auto.8384e262": "Ekle menüsü ve taslak işaretleri",
   "auto.7e2de627": "Ekle menüsü bağlantı, ayraç çizgisi, sahne ayracı (Ctrl+Shift+Enter), satır sonu, tarih-saat ve semboller getirir: diyalog tiresi, üç nokta, tırnaklar. “Taslak işareti” ise akışı bozmadan not düşer: metne [[bunu kontrol et]] yazarsın, hepsi sonra Yazı merkezi’nde tek listede toplanır.",
   "auto.509d5ab6": "Görünüm menüsü: yazma kipleri",
-  "auto.f486f7c5": "Spotlight: yalnız üzerinde çalıştığın paragraf parlak kalır. Kitap sayfası: metni basılı bir sayfa gibi gösterir. Yazı sesi, çift sayfa önizleme ve sesli okuma da burada. Spotlight ve kitap sayfası birbirini kapatır; aynı anda yalnız biri açık olur.",
+  "auto.f486f7c5": "Spotlight: yalnız üzerinde çalıştığın paragraf parlak kalır. Yazı sesi, çift sayfa önizleme ve sesli okuma da burada.",
   "auto.1bf0ccf9": "Sahne ayrıntıları",
   "auto.6411e248": "Sağdaki panel sahneye ait bilgiyi tutar: özet, notlar, bakış açısı karakteri, sahnede geçen karakterler ve mekânlar. Bunlar Hazırlık panosundaki filtreleri ve Yazı merkezi’ndeki karakter haritasını besler. Kısayol: Alt+S.",
   "auto.6e48ceed": "Dene: paneli aç (Alt+S).",

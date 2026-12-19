@@ -131,7 +131,7 @@ export const ManuscriptTree: React.FC = () => {
           alignItems: 'center',
           justifyContent: 'space-between',
           padding: '8px 12px',
-          borderBottom: '1px solid var(--border-subtle)'
+          borderBottom: '1px solid var(--chrome-line)'
         }}
       >
         <div
