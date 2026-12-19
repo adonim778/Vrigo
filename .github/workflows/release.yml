@@ -1,0 +1,38 @@
+name: Release
+
+# Push a tag such as v1.1.0 to build the Windows installer and attach it to a draft release.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:ui
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_name }}
+          releaseName: Vrigo ${{ github.ref_name }}
+          releaseBody: |
+            Windows installer for Vrigo ${{ github.ref_name }}. See CHANGELOG.md for what changed.
+
+            The installer is not code-signed, so Windows SmartScreen may warn on first run.
+          releaseDraft: true
+          prerelease: false

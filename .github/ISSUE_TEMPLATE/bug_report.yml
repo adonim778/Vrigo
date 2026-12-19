@@ -1,0 +1,33 @@
+name: Bug report
+description: Something in Vrigo does not work as it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not paste text from your manuscript, API keys or connection tokens.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it again
+      placeholder: |
+        1. Open a book
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: input
+    id: version
+    attributes:
+      label: Vrigo version and Windows version
+      placeholder: 1.1.0, Windows 11
+    validations:
+      required: true
