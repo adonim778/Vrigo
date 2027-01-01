@@ -4280,7 +4280,7 @@ dependencies = [
  "base64 0.23.1",
  "chrono",
  "futures-util",
- "rand 0.8.8",
+ "rand 0.10.5",
  "regex",
  "reqwest 0.12.28",
  "rusty-leveldb",
